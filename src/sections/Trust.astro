@@ -1,0 +1,105 @@
+---
+/**
+ * Money safety and fairness rules, one line each. Fairness rules come from
+ * fitness-oracle.md §12: sync failures never lock you out, unclear data
+ * escalates to the Spotter, and 48h of silence cracks the Lock.
+ */
+const tiles = [
+  { big: '48h', line: 'If nobody can settle unclear data in 48 hours, the Lock cracks.', accent: true },
+  { big: 'Never', line: 'Locked out because a sync failed. A broken pipe is on us.' },
+  { big: 'A human', line: 'When the data is unclear, your Spotter decides. Nothing is guessed.' },
+  { big: 'Face ID', line: 'Your vault opens with the passkey already on your phone.' },
+  { big: 'Escrow', line: 'Your stake sits untouched until the week settles.' },
+  { big: 'Your call', line: 'Before you sign, you pick where a forfeit goes: a Spotter or a charity.' },
+] as const;
+---
+
+<section id="trust" class="section trust">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">Your money</p>
+      <h2 class="t-display">fair by default</h2>
+    </header>
+
+    <ul class="trust-grid" role="list">
+      {
+        tiles.map((t) => (
+          <li class:list={['trust-tile', { 'trust-accent': 'accent' in t }]} data-reveal>
+            <p class="trust-big">{t.big}</p>
+            <p class="trust-line">{t.line}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="trust-foot t-caption" data-reveal>Stakes are held in USDC and settle on Stellar. You never have to touch it.</p>
+  </div>
+</section>
+
+<style>
+  .trust-grid {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-7);
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .trust-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 0;
+    padding: var(--space-6);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .trust-big {
+    font-size: clamp(2.5rem, 1.8rem + 2.4vw, 3.75rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+
+  .trust-line {
+    max-width: 30ch;
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+
+  .trust-accent {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .trust-accent .trust-big,
+  .trust-accent .trust-line {
+    color: var(--accent-on);
+  }
+
+  .trust-foot {
+    margin-top: var(--space-5);
+    color: var(--text-dim);
+  }
+
+  @media (min-width: 640px) {
+    .trust-tile {
+      gap: var(--space-6);
+      min-height: 220px;
+    }
+
+    .trust-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 980px) {
+    .trust-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

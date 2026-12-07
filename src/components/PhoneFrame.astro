@@ -1,0 +1,68 @@
+---
+/**
+ * A neutral phone bezel around whatever you slot in (a clip, a still, or several
+ * layers stacked). Sized in container units so the bezel scales with the phone.
+ * The captures keep their real status bar and Dynamic Island, so the frame draws
+ * no notch of its own and doesn't claim to be a particular handset.
+ */
+interface Props {
+  /** Rendered width in CSS px at the largest size. */
+  width?: number;
+  class?: string;
+  label?: string;
+}
+
+const { width = 280, class: className = '', label } = Astro.props;
+---
+
+<div
+  class:list={['phone', className]}
+  style={`--w:${width}px`}
+  {...label ? { role: 'img', 'aria-label': label } : {}}
+>
+  <div class="phone-body">
+    <div class="phone-screen">
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style>
+  .phone {
+    container-type: inline-size;
+    width: var(--w);
+    max-width: 100%;
+    aspect-ratio: 1206 / 2622;
+    flex: none;
+  }
+
+  .phone-body {
+    width: 100%;
+    height: 100%;
+    padding: 2.6cqw;
+    border-radius: 16.5cqw;
+    background: linear-gradient(150deg, #34343a 0%, #0c0c0e 38%, #1d1d21 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 0 0 1px #000,
+      0 50px 90px -34px rgba(0, 0, 0, 0.95),
+      0 18px 36px -18px rgba(0, 0, 0, 0.85);
+  }
+
+  .phone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 14cqw;
+    background: #000;
+  }
+
+  .phone-screen :global(video),
+  .phone-screen :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

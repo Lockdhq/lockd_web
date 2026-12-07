@@ -1,6 +1,5 @@
 ---
-import DeviceFrame from '../components/DeviceFrame.astro';
-import { screens } from '../data/screens';
+import PhoneMedia from '../components/PhoneMedia.astro';
 
 const facts = [
   {
@@ -47,13 +46,9 @@ const facts = [
       </div>
 
       <figure class="money-figure" data-reveal>
-        <DeviceFrame
-          screen={screens.lockReview}
-          width={264}
-          sizes="(max-width: 900px) 62vw, 264px"
-        />
+        <PhoneMedia video="app-create-lock" width={264} alt="Setting a Lock in the app: pick a goal, choose a Spotter, type a stake and hold to lock it in." />
         <figcaption class="t-caption money-cap">
-          The review step spells out the stake, the window and the forfeit before you sign.
+          Set a goal, pick a Spotter, type a stake and hold to lock it in.
         </figcaption>
       </figure>
     </div>

@@ -134,10 +134,10 @@ h4 {
 }
 
 .t-display {
-  font-size: clamp(2.125rem, 1.5rem + 2.9vw, 3.25rem);
-  line-height: 1.02;
-  letter-spacing: -0.033em;
-  font-weight: 700;
+  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 800;
   text-transform: lowercase;
 }
 
@@ -294,6 +294,13 @@ h4 {
 
 .btn-accent:hover {
   background: var(--accent-soft);
+}
+
+/* Touch screens keep the hover colour after a tap, so only hover on real hover devices. */
+@media (hover: none) {
+  .btn-accent:hover {
+    background: var(--accent);
+  }
 }
 
 .btn-ghost {

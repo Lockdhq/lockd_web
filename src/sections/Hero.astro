@@ -1,85 +1,126 @@
 ---
-import DeviceFrame from '../components/DeviceFrame.astro';
-import { screens } from '../data/screens';
+import { Image } from 'astro:assets';
+import PhoneFrame from '../components/PhoneFrame.astro';
+import PhoneMedia from '../components/PhoneMedia.astro';
+import locks from '../assets/app/app-locks.png';
+import live from '../assets/app/app-live.png';
 import { stake } from '../data/site';
 ---
 
 <section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-grid" aria-hidden="true"></div>
+
   <div class="container hero-inner">
     <div class="hero-copy">
       {/* Avoid "skin in the game": "game" is needless risk on a page about
           staking money, given the anti-vision refusal in vision.md §13. */}
-      <p class="eyebrow">Fitness goals, backed by your own money</p>
+      <p class="eyebrow t-overline hero-in" style="--d:0ms">Fitness goals, with money on them</p>
 
-      <h1 class="t-hero hero-title">
-        put money on it.<br />
-        <span class="accent">then go get it back.</span>
+      <h1 class="hero-title hero-in" style="--d:60ms">
+        put money<br />on it.<br />
+        <span class="accent">then go get<br />it back.</span>
       </h1>
 
-      <p class="t-subhead hero-sub">
-        Stake from ${stake.min} on a goal you set yourself. Do the work and you <strong
-          >crack</strong
-        > the Lock — your stake comes straight back. Come up short and you're <strong
-          >locked out</strong
-        >, and it goes where you chose up front.
+      <p class="t-subhead hero-sub hero-in" style="--d:140ms">
+        Stake from ${stake.min}. <strong>Crack</strong> the Lock and it comes back.
+        Get <strong>locked out</strong> and it goes where you chose.
       </p>
 
-      <div class="hero-actions">
+      <div class="hero-actions hero-in" style="--d:220ms">
         <a class="btn btn-accent btn-lg" href="#waitlist">Join the waitlist</a>
-        <a class="btn btn-ghost btn-lg" href="#outcomes">See how it settles</a>
+        <a class="btn btn-ghost btn-lg" href="#how-it-works">See how it works</a>
       </div>
-
-      <ul class="hero-facts t-caption" role="list">
-        <li>Stakes from ${stake.min} to ${stake.max}</li>
-        <li>Verified from apps you already use</li>
-        <li>Nothing to log in Lockd</li>
-      </ul>
     </div>
 
-    <div class="hero-visual">
-      <DeviceFrame
-        screen={screens.home}
-        width={310}
-        priority
-        glow
-        sizes="(max-width: 700px) 70vw, 310px"
-      />
+    <div class="hero-stage hero-in" style="--d:120ms">
+      <div class="stage-side stage-left">
+        <PhoneFrame
+          width={230}
+          label="Lockd's Locks tab: this week's Lock as a ticket, a chart of money won and lost, and past weeks."
+        >
+          <Image src={locks} alt="" width={460} loading="eager" format="avif" />
+        </PhoneFrame>
+      </div>
+      <div class="stage-side stage-right">
+        <PhoneFrame
+          width={230}
+          label="Lockd's Squad tab: friends running right now on a live map, and the Locks you're spotting."
+        >
+          <Image src={live} alt="" width={460} loading="eager" format="avif" />
+        </PhoneFrame>
+      </div>
+      <div class="stage-main">
+        <PhoneMedia
+          video="app-today"
+          width={300}
+          eager
+          alt="Lockd's home screen: this week's progress ring, who is watching, how many workouts are left, a map of friends running now, and quick actions."
+        />
+      </div>
     </div>
+  </div>
+
+  <div class="container">
+    <ul class="hero-facts t-caption" role="list">
+      <li><strong>${stake.min}–${stake.max}</strong><span>the range you stake</span></li>
+      <li><strong>No logging</strong><span>workouts come from the apps you use</span></li>
+      <li><strong>Face ID</strong><span>is all it takes to lock in</span></li>
+    </ul>
   </div>
 </section>
 
 <style>
   .hero {
     position: relative;
-    padding-block: var(--space-8) var(--space-9);
+    padding-block: var(--space-7) var(--space-8);
     overflow: hidden;
+    isolation: isolate;
   }
 
-  /* Single-hue ambient wash. No second accent. */
-  .hero::before {
-    content: '';
+  /* One lime bloom behind the phones. Single hue, nothing else. */
+  .hero-glow {
     position: absolute;
-    inset-inline: -20%;
-    top: -30%;
-    height: 90%;
+    z-index: -2;
+    right: -8%;
+    top: -12%;
+    width: 70%;
+    aspect-ratio: 1;
     background: radial-gradient(
-      50% 50% at 50% 50%,
-      rgba(219, 253, 0, 0.07),
-      transparent 70%
+      closest-side,
+      rgba(219, 253, 0, 0.16),
+      rgba(219, 253, 0, 0.04) 55%,
+      transparent 72%
     );
-    pointer-events: none;
+    filter: blur(20px);
+  }
+
+  /* A faint grid that fades toward the edges: depth without decoration. */
+  .hero-grid {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(70% 80% at 70% 30%, #000 0%, transparent 72%);
+    -webkit-mask-image: radial-gradient(70% 80% at 70% 30%, #000 0%, transparent 72%);
   }
 
   .hero-inner {
-    position: relative;
     display: grid;
-    gap: var(--space-8);
+    gap: var(--space-7);
     align-items: center;
   }
 
   .hero-title {
-    margin-block: var(--space-4) 0;
-    text-wrap: balance;
+    margin-top: var(--space-4);
+    font-size: clamp(3.25rem, 1.9rem + 6vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+    font-weight: 800;
+    text-transform: lowercase;
   }
 
   .accent {
@@ -88,8 +129,7 @@ import { stake } from '../data/site';
 
   .hero-sub {
     margin-top: var(--space-5);
-    max-width: 46ch;
-    color: var(--text-muted);
+    max-width: 44ch;
   }
 
   .hero-sub strong {
@@ -104,54 +144,119 @@ import { stake } from '../data/site';
     margin-top: var(--space-6);
   }
 
-  /* Stacked buttons sized to their own labels looked ragged, so match them. */
-  @media (max-width: 560px) {
-    .hero-actions .btn {
-      flex: 1 1 100%;
+  /* ---- Stage: one main phone, two leaning behind it ---- */
+  .hero-stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    min-height: 600px;
+  }
+
+  .stage-main {
+    position: relative;
+    z-index: 2;
+  }
+
+  .stage-side {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    top: 70px;
+    opacity: 0.92;
+  }
+
+  @media (min-width: 1000px) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    }
+
+    .hero-stage {
+      min-height: 700px;
+    }
+
+    .stage-side {
+      display: block;
+    }
+
+    .stage-left {
+      left: -2%;
+      transform: rotate(-7deg) translateY(36px);
+    }
+
+    .stage-right {
+      right: -2%;
+      transform: rotate(7deg) translateY(72px);
     }
   }
 
+  /* ---- Facts row ---- */
   .hero-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
-    margin-top: var(--space-6);
-    padding: 0;
-    list-style: none;
-    color: var(--text-dim);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--space-8);
+    border-top: 1px solid var(--border);
   }
 
   .hero-facts li {
     display: flex;
-    align-items: center;
-    gap: var(--space-2);
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-5) var(--space-4) 0 0;
+    color: var(--text-dim);
   }
 
-  .hero-facts li::before {
-    content: '';
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex: none;
+  .hero-facts li + li {
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--border);
   }
 
-  .hero-visual {
-    display: flex;
-    justify-content: center;
+  .hero-facts strong {
+    color: var(--text);
+    font-size: clamp(1.25rem, 1rem + 1.2vw, 1.875rem);
+    letter-spacing: -0.03em;
+    font-weight: 700;
   }
 
-  @media (min-width: 900px) {
-    .hero {
-      padding-block: var(--space-9) var(--space-10);
+  /* Phones: one fact per row, value and caption side by side, so nothing wraps. */
+  @media (max-width: 640px) {
+    .hero-facts {
+      grid-template-columns: 1fr;
     }
 
-    .hero-inner {
-      /* `auto` on the visual column so it is exactly the device width — a
-         fractional column left ~130px of dead space beside the phone and
-         squeezed the headline onto three lines. */
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--space-8);
+    .hero-facts li {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
+      border-left: 0;
+    }
+
+    .hero-facts li + li {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .hero-facts strong {
+      font-size: 1.25rem;
+    }
+  }
+
+  /* ---- Entrance: 400ms, once, inside the 500ms ceiling. ---- */
+  .hero-in {
+    animation: hero-in 400ms var(--ease-enter) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 </style>

@@ -1,0 +1,264 @@
+---
+/**
+ * How it works, told by one phone that stays put while the steps scroll past it.
+ * Wide screens: a sticky phone swaps clips as each step takes the centre.
+ * Narrow screens: every step carries its own phone, so nothing is sticky.
+ */
+import { Image } from 'astro:assets';
+import PhoneFrame from '../components/PhoneFrame.astro';
+import PhoneMedia from '../components/PhoneMedia.astro';
+import stakeStill from '../assets/app/app-stake.png';
+
+const steps = [
+  {
+    n: '01',
+    title: 'set a goal',
+    body: "Pick a shape — a gym week, a run week, or build your own. How many workouts, how long each one has to be, and the window you've got to do them in.",
+    video: 'app-create-lock',
+    alt: 'Creating a Lock: choosing a goal, picking a Spotter, typing a stake on a large keypad and holding to lock it in.',
+  },
+  {
+    n: '02',
+    title: 'stake from $2',
+    body: 'Name your price, from $2 to $25. Both endings sit side by side before you commit, so you always see what quitting would cost.',
+    still: stakeStill,
+    alt: 'The stake screen: "how much?" with $15 in large lime numerals, the range $2 to $25 beneath it, and a numeric keypad.',
+  },
+  {
+    n: '03',
+    title: 'do the work',
+    body: 'Train the way you already do. Workouts come from the apps you already use, so there is nothing to log, no timer to start and no photo to upload.',
+    video: 'app-today',
+    alt: "Lockd's home screen: a progress ring showing workouts done this week, who is watching, and what is left to do.",
+  },
+  {
+    n: '04',
+    title: 'crack it, or get locked out',
+    body: 'Hit the goal and the Lock cracks: your stake comes back in full. Miss it and it goes to the Spotter or charity you chose before you signed. No surprises.',
+    video: 'app-week-result',
+    alt: 'The end-of-week screen: money back to you in a lime ring, the week summarised, and a badge unlocked.',
+  },
+] as const;
+---
+
+<section id="how-it-works" class="showcase" data-showcase>
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow t-overline">Setting a Lock</p>
+      <h2 class="t-display">four steps, then it's out of your hands</h2>
+    </header>
+
+    <div class="showcase-grid">
+      <ol class="steps" role="list">
+        {
+          steps.map((step, i) => (
+            <li class="step" data-step={i}>
+              <p class="step-n" aria-hidden="true">
+                {step.n}
+              </p>
+              <h3 class="step-title">{step.title}</h3>
+              <p class="step-body">{step.body}</p>
+
+              <div class="step-phone">
+                {'video' in step ? (
+                  <PhoneMedia video={step.video} alt={step.alt} width={250} />
+                ) : (
+                  <PhoneFrame width={250} label={step.alt}>
+                    <Image src={step.still} alt="" width={500} loading="lazy" format="avif" />
+                  </PhoneFrame>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="stage" aria-hidden="true">
+        <div class="stage-sticky">
+          <div class="stage-glow"></div>
+          <PhoneFrame width={310}>
+            {
+              steps.map((step, i) => (
+                <div class="layer" data-layer={i}>
+                  {'video' in step ? (
+                    <video
+                      src={`/media/${step.video}.mp4`}
+                      poster={`/media/${step.video}.jpg`}
+                      muted
+                      loop
+                      playsinline
+                      disablepictureinpicture
+                      preload={i === 0 ? 'auto' : 'none'}
+                      tabindex="-1"
+                    />
+                  ) : (
+                    <Image src={step.still} alt="" width={620} loading="lazy" format="avif" />
+                  )}
+                </div>
+              ))
+            }
+          </PhoneFrame>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .showcase {
+    padding-block: clamp(4rem, 3rem + 5vw, 8rem) clamp(3rem, 2rem + 4vw, 6rem);
+  }
+
+  .step {
+    padding-block: var(--space-7);
+  }
+
+  .step-n {
+    color: var(--accent);
+    font-size: 0.8125rem;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+  }
+
+  .step-title {
+    margin-top: var(--space-3);
+    font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    font-weight: 800;
+    text-transform: lowercase;
+    max-width: 14ch;
+  }
+
+  .step-body {
+    margin-top: var(--space-4);
+    max-width: 42ch;
+    color: var(--text-muted);
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    line-height: 1.55;
+    font-weight: 400;
+  }
+
+  .step-phone {
+    display: flex;
+    margin-top: var(--space-6);
+  }
+
+  /* The sticky stage only exists on wide screens. */
+  .stage {
+    display: none;
+  }
+
+  @media (min-width: 960px) {
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      gap: var(--space-9);
+      align-items: start;
+    }
+
+    .step {
+      min-height: 78vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: var(--space-6);
+      opacity: 0.32;
+      transition: opacity var(--duration-slow) var(--ease-move);
+    }
+
+    .step.on {
+      opacity: 1;
+    }
+
+    .step-phone {
+      display: none;
+    }
+
+    .stage {
+      display: block;
+      position: relative;
+      align-self: stretch; /* gives the sticky phone the full height of the steps to travel */
+    }
+
+    .stage-sticky {
+      position: sticky;
+      top: max(calc(var(--header-h) + 16px), calc(50vh - 340px));
+      display: flex;
+      justify-content: center;
+    }
+
+    .stage-glow {
+      position: absolute;
+      z-index: -1;
+      inset: 10% -25%;
+      background: radial-gradient(closest-side, rgba(219, 253, 0, 0.13), transparent 72%);
+      filter: blur(30px);
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity var(--duration-normal) var(--ease-move);
+    }
+
+    .layer.on {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-showcase]');
+  const wide = window.matchMedia('(min-width: 960px)');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root) {
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const layers = [...root.querySelectorAll<HTMLElement>('[data-layer]')];
+    let active = 0;
+    let visible = false;
+
+    const sync = () => {
+      layers.forEach((layer, i) => {
+        layer.classList.toggle('on', i === active);
+        const clip = layer.querySelector('video');
+        if (!clip) return;
+        if (i === active && visible && wide.matches && !reduced) clip.play().catch(() => {});
+        else clip.pause();
+      });
+      steps.forEach((step, i) => step.classList.toggle('on', i === active));
+    };
+
+    const pick = (i: number) => {
+      if (i === active) return;
+      active = i;
+      const clip = layers[i]?.querySelector('video');
+      if (clip) clip.currentTime = 0;
+      sync();
+    };
+
+    const stepWatcher = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) pick(Number((entry.target as HTMLElement).dataset.step));
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px' }
+    );
+    steps.forEach((step) => stepWatcher.observe(step));
+
+    // Only spend bandwidth and CPU while the section is actually on screen.
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0.05 }
+    ).observe(root);
+
+    wide.addEventListener('change', sync);
+    sync();
+  }
+</script>

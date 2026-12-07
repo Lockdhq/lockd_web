@@ -1,0 +1,55 @@
+---
+/**
+ * One phone playing one clip (or showing one still). Clips are muted loops that
+ * only play while on screen and stay on their poster for people who prefer
+ * reduced motion. Files live in /public/media as <name>.mp4 and <name>.jpg.
+ */
+import PhoneFrame from './PhoneFrame.astro';
+
+interface Props {
+  /** Basename of a clip in /public/media, e.g. "app-today". */
+  video: string;
+  alt: string;
+  width?: number;
+  class?: string;
+  /** Load the clip right away (use for the first screen only). */
+  eager?: boolean;
+}
+
+const { video, alt, width = 280, class: className = '', eager = false } = Astro.props;
+---
+
+<PhoneFrame width={width} class={className} label={alt}>
+  <video
+    src={`/media/${video}.mp4`}
+    poster={`/media/${video}.jpg`}
+    muted
+    loop
+    playsinline
+    disablepictureinpicture
+    preload={eager ? 'auto' : 'none'}
+    data-autoplay
+    aria-hidden="true"
+    tabindex="-1"></video>
+</PhoneFrame>
+
+<script>
+  // Play a clip only while it is on screen. Skipped entirely for reduced motion,
+  // so those clips never leave their poster frame.
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clips = document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]');
+
+  if (!reduced && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const clip = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting) clip.play().catch(() => {});
+          else clip.pause();
+        }
+      },
+      { threshold: 0.35 }
+    );
+    clips.forEach((clip) => io.observe(clip));
+  }
+</script>

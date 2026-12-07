@@ -1,0 +1,101 @@
+---
+/**
+ * The problem, said once and said big. Words light up as you scroll through it.
+ * Without JS (or with reduced motion) every word is simply fully visible.
+ */
+const lines = [
+  { text: 'you already know what to do.', accent: false },
+  { text: "quitting just doesn't cost you anything.", accent: false },
+  { text: 'lockd gives it a price.', accent: true },
+];
+---
+
+<section class="statement" data-statement>
+  <div class="container">
+    <p class="eyebrow t-overline">The gap</p>
+    <p class="statement-text" aria-label={lines.map((l) => l.text).join(' ')}>
+      {
+        lines.map((line) => (
+          <span class:list={['line', { accent: line.accent }]} aria-hidden="true">
+            {line.text.split(' ').map((word) => (
+              <span class="w">{word}</span>
+            ))}
+          </span>
+        ))
+      }
+    </p>
+  </div>
+</section>
+
+<style>
+  .statement {
+    padding-block: clamp(5rem, 3rem + 9vw, 11rem);
+    border-block: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg-elevated) 50%, var(--bg) 100%);
+  }
+
+  .statement-text {
+    max-width: 17ch;
+    font-size: clamp(2.5rem, 1rem + 5.6vw, 6.25rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-weight: 800;
+    text-transform: lowercase;
+  }
+
+  .line {
+    display: block;
+    margin-bottom: 0.35em;
+  }
+
+  .line:last-child {
+    margin-bottom: 0;
+  }
+
+  .w {
+    display: inline-block;
+    margin-right: 0.22em;
+  }
+
+  .line.accent .w {
+    color: var(--accent);
+  }
+
+  /* Dimmed only once the script has armed it. */
+  .statement[data-ready] .w {
+    opacity: calc(0.16 + 0.84 * var(--lit, 0));
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-statement]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root && !reduced) {
+    const words = [...root.querySelectorAll<HTMLElement>('.w')];
+    const clamp = (n: number) => Math.min(1, Math.max(0, n));
+    let queued = false;
+
+    const update = () => {
+      queued = false;
+      const rect = root.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // 0 when the block's top reaches 85% of the viewport, 1 when its bottom
+      // reaches 55%: the whole statement is lit while it is still centred.
+      const progress = clamp((vh * 0.85 - rect.top) / (rect.height + vh * 0.3));
+      const front = progress * (words.length + 3);
+      words.forEach((word, i) => word.style.setProperty('--lit', String(clamp(front - i))));
+    };
+
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+
+    root.setAttribute('data-ready', '');
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+  }
+</script>

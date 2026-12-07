@@ -28,6 +28,11 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ ok: false, error: 'Enter a valid email address.' }, 400);
   }
 
-  addToWaitlist(email);
+  try {
+    await addToWaitlist(email);
+  } catch (err) {
+    console.error('waitlist: could not save signup', err);
+    return json({ ok: false, error: 'Could not save that right now. Try again soon.' }, 500);
+  }
   return json({ ok: true });
 };

@@ -13,7 +13,7 @@
  */
 export const site = {
   name: 'Lockd',
-  url: 'https://lockd.app',
+  url: 'https://www.staylockd.xyz',
   title: 'Lockd — put money on your fitness goal, and get it back',
   description:
     'Stake from $2 on a fitness goal. Workouts are verified from the trackers you already use. Crack the Lock and your stake comes back. Get locked out and it goes where you chose up front.',

@@ -1,0 +1,234 @@
+---
+import PhoneMedia from '../components/PhoneMedia.astro';
+import { stake } from '../data/site';
+---
+
+<section id="features" class="section features">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow t-overline">Around the Lock</p>
+      <h2 class="t-display">built to be opened every day</h2>
+      <p class="t-subhead section-lede">
+        The money is what gets you started. These are what keep you coming back.
+      </p>
+    </header>
+
+    <div class="bento">
+      <article class="tile tile-wide" data-reveal>
+        <div class="tile-copy">
+          <p class="tile-kicker t-overline">Squad</p>
+          <h3 class="tile-title">see who's moving, right now</h3>
+          <p class="tile-body">
+            Lock in with friends. When one of them starts a workout they appear on a live map. Tap a
+            runner to see their session and cheer them on.
+          </p>
+        </div>
+        <div class="tile-crop tile-crop-side">
+          <PhoneMedia
+            video="app-live"
+            width={270}
+            alt="The live map: two friends running, their routes lit in lime, with their pace and distance ticking up beneath."
+          />
+        </div>
+      </article>
+
+      <article class="tile" data-reveal>
+        <div class="tile-copy">
+          <p class="tile-kicker t-overline">Badges</p>
+          <h3 class="tile-title">badges worth earning</h3>
+          <p class="tile-body">Keep your word week after week and unlock badges that live on your profile.</p>
+        </div>
+        <div class="tile-crop">
+          <PhoneMedia
+            video="app-badge"
+            width={240}
+            alt="Opening a badge from the profile, then watching it unlock on a full-screen reveal."
+          />
+        </div>
+      </article>
+
+      <article class="tile" data-reveal>
+        <div class="tile-copy">
+          <p class="tile-kicker t-overline">Locks</p>
+          <h3 class="tile-title">every week on one ticket</h3>
+          <p class="tile-body">Your stake, your goal and your progress on a single card, with the history to prove it.</p>
+        </div>
+        <div class="tile-crop">
+          <PhoneMedia
+            video="app-locks"
+            width={240}
+            alt="The Locks tab: this week's Lock as a ticket, a chart of money won and lost, and past weeks fanning out."
+          />
+        </div>
+      </article>
+
+      <article class="tile" data-reveal>
+        <div class="tile-copy">
+          <p class="tile-kicker t-overline">You</p>
+          <h3 class="tile-title">a record you're proud of</h3>
+          <p class="tile-body">Weeks cracked, money staked and twelve weeks of workouts, all in one place.</p>
+        </div>
+        <div class="tile-crop">
+          <PhoneMedia
+            video="app-profile"
+            width={240}
+            alt="The profile: progress rings, earned badges and a twelve-week workout heatmap."
+          />
+        </div>
+      </article>
+
+      <article class="tile tile-accent" data-reveal>
+        <p class="tile-kicker t-overline">The smallest stake</p>
+        <p class="big-num tnum" aria-hidden="true">${stake.min}</p>
+        <h3 class="tile-title">small enough to start</h3>
+        <p class="tile-body">
+          Enough to sting, not enough to hurt. Raise it as your confidence grows, up to ${stake.max}.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .features {
+    padding-block: clamp(4rem, 3rem + 5vw, 8rem);
+  }
+
+  .bento {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .tile {
+    position: relative;
+    overflow: hidden;
+    grid-column: span 3;
+    display: flex;
+    flex-direction: column;
+    min-height: 640px;
+    padding: var(--space-6) var(--space-6) 0;
+    border: 1px solid var(--border);
+    border-radius: 32px;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.07), transparent 62%),
+      var(--panel);
+  }
+
+  .tile-copy {
+    max-width: 30ch;
+  }
+
+  .tile-kicker {
+    color: var(--accent);
+  }
+
+  .tile-title {
+    margin-top: var(--space-3);
+    font-size: clamp(1.625rem, 1.2rem + 1.3vw, 2.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    font-weight: 800;
+    text-transform: lowercase;
+  }
+
+  .tile-body {
+    margin-top: var(--space-3);
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  /* The phone rises from the bottom edge and is cropped by it. */
+  .tile-crop {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height: 400px;
+    margin-top: auto;
+    overflow: hidden;
+  }
+
+  /* Lime tile: pure type, for contrast with the phones around it. */
+  .tile-accent {
+    justify-content: flex-end;
+    padding-bottom: var(--space-6);
+    border-color: transparent;
+    background: var(--accent);
+    color: #000;
+  }
+
+  .tile-accent .tile-kicker {
+    position: absolute;
+    top: var(--space-6);
+    left: var(--space-6);
+    color: #000;
+  }
+
+  .tile-accent .tile-body {
+    color: rgba(0, 0, 0, 0.72);
+    font-weight: 500;
+  }
+
+  .big-num {
+    margin-bottom: auto;
+    padding-top: var(--space-8);
+    font-size: clamp(9rem, 4rem + 14vw, 15rem);
+    line-height: 0.8;
+    letter-spacing: -0.07em;
+    font-weight: 800;
+  }
+
+  @media (min-width: 1000px) {
+    .tile-wide {
+      grid-column: span 4;
+      flex-direction: row;
+      gap: var(--space-5);
+    }
+
+    .tile-wide .tile-copy {
+      flex: 1;
+      padding-bottom: var(--space-6);
+    }
+
+    .tile-crop-side {
+      align-self: flex-end;
+      height: 480px;
+      margin-top: 0;
+    }
+
+    .tile:not(.tile-wide) {
+      grid-column: span 2;
+    }
+
+    .tile:nth-child(2) {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 999px) {
+    .tile-wide {
+      grid-column: span 6;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .tile,
+    .tile-wide {
+      grid-column: span 6;
+      min-height: 0;
+      padding: var(--space-5) var(--space-5) 0;
+    }
+
+    .tile-accent {
+      min-height: 380px;
+      padding-bottom: var(--space-5);
+    }
+
+    .tile-crop {
+      margin-top: var(--space-5);
+      height: 360px;
+    }
+  }
+</style>
