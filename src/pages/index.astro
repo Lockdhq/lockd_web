@@ -2,10 +2,7 @@
 export const prerender = true;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../sections/Hero.astro';
-import Statement from '../sections/Statement.astro';
-import Showcase from '../sections/Showcase.astro';
-import Features from '../sections/Features.astro';
+import Story from '../sections/Story.astro';
 import StakeCalculator from '../sections/StakeCalculator.astro';
 import Verification from '../sections/Verification.astro';
 import Trust from '../sections/Trust.astro';
@@ -14,11 +11,8 @@ import Cta from '../sections/Cta.astro';
 ---
 
 <BaseLayout>
-  <Hero />
-  <Statement />
-  <Showcase />
+  <Story />
   <StakeCalculator />
-  <Features />
   <Verification />
   <Trust />
   <Faq />
