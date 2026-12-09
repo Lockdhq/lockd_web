@@ -1,0 +1,253 @@
+---
+/**
+ * Manifesto on the light page, pinned while it plays. Statements sit at the
+ * edges and reveal word by word; the object in the middle changes with them:
+ * a $10 coin, which drops into a padlock that snaps shut, which becomes this
+ * week's ring filling up. One object, three states, scrubbed by scroll.
+ */
+import { stake } from '../../data/site';
+---
+
+<section id="manifesto" class="manifesto" data-manifesto aria-label="Manifesto">
+  <div class="stage">
+    <p class="line l1" data-line>every fitness app counts your workouts. none of them make you show up.</p>
+    <p class="line l2" data-line>it's time to put something on it.</p>
+    <p class="line l3" data-line>with lockd, your training week has stakes.</p>
+    <p class="line l4" data-line>any sport. from ${stake.min}. every cent back when you show up.</p>
+
+    <svg class="obj" viewBox="0 0 240 240" aria-hidden="true" data-obj>
+      <defs>
+        <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset="1" stop-color="#e7e7e3" />
+        </linearGradient>
+      </defs>
+
+      <!-- 1: the stake -->
+      <g data-coin>
+        <circle cx="120" cy="120" r="70" fill="url(#coin)" stroke="#0b0b0b" stroke-opacity=".12" />
+        <circle cx="120" cy="120" r="58" fill="none" stroke="#0b0b0b" stroke-opacity=".14" stroke-dasharray="2 5" />
+        <text x="120" y="133" text-anchor="middle" class="coin-t">$10</text>
+      </g>
+
+      <!-- 2: locked -->
+      <g data-lock opacity="0">
+        <path data-shackle d="M88 112 V86 a32 32 0 0 1 64 0 V112" fill="none" stroke="#0b0b0b" stroke-width="12" stroke-linecap="round" />
+        <rect x="68" y="106" width="104" height="84" rx="22" fill="#0b0b0b" />
+        <circle cx="120" cy="142" r="9" fill="#dbfd00" />
+        <rect x="116" y="146" width="8" height="18" rx="4" fill="#dbfd00" />
+      </g>
+
+      <!-- 3: the week, filling -->
+      <g data-ring opacity="0">
+        <circle cx="120" cy="120" r="82" fill="none" stroke="#0b0b0b" stroke-opacity=".08" stroke-width="16" />
+        <circle
+          data-ring-fill
+          cx="120"
+          cy="120"
+          r="82"
+          fill="none"
+          stroke="#0b0b0b"
+          stroke-width="16"
+          stroke-linecap="round"
+          pathLength="100"
+          stroke-dasharray="100"
+          stroke-dashoffset="100"
+          transform="rotate(-90 120 120)"
+        />
+        <text x="120" y="126" text-anchor="middle" class="ring-t" data-ring-count>0/4</text>
+        <text x="120" y="152" text-anchor="middle" class="ring-s">this week</text>
+      </g>
+    </svg>
+
+    <ul class="sports" data-sports aria-label="Some of the sports Lockd counts">
+      {['Run', 'Ride', 'Swim', 'Gym', 'Football', 'Tennis', 'Climb', 'Yoga'].map((s) => <li>{s}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .manifesto {
+    --ink: #0b0b0b;
+    position: relative;
+    background: var(--on-light);
+    color: var(--ink);
+  }
+
+  .stage {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .line {
+    position: absolute;
+    max-width: min(19ch, 40vw);
+    font-size: clamp(1.5rem, 0.9rem + 2vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+  }
+
+  .l1,
+  .l3 {
+    top: calc(var(--header-h) + 9vh);
+    left: clamp(1.25rem, 7vw, 8rem);
+  }
+
+  .l2,
+  .l4 {
+    bottom: 13vh;
+    right: clamp(1.25rem, 7vw, 8rem);
+    text-align: right;
+  }
+
+  .line :global(.w) {
+    color: rgba(11, 11, 11, 0.12);
+  }
+
+  .obj {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(200px, 26vw, 340px);
+    translate: -50% -50%;
+    overflow: visible;
+  }
+
+  .coin-t {
+    font: 700 40px/1 var(--font-sans, system-ui);
+    letter-spacing: -1.5px;
+    fill: var(--ink);
+  }
+
+  .ring-t {
+    font: 700 44px/1 var(--font-sans, system-ui);
+    letter-spacing: -1.5px;
+    fill: var(--ink);
+  }
+
+  .ring-s {
+    font: 500 14px/1 var(--font-sans, system-ui);
+    fill: rgba(11, 11, 11, 0.5);
+  }
+
+  .sports {
+    position: absolute;
+    left: 50%;
+    bottom: 26vh;
+    translate: -50% 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    width: min(460px, 90vw);
+    list-style: none;
+    padding: 0;
+    opacity: 0;
+  }
+
+  .sports li {
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .sports li:nth-child(4) {
+    background: var(--ink);
+    color: var(--accent);
+  }
+
+  @media (max-width: 767px) {
+    .line {
+      max-width: 85vw;
+      font-size: 1.5rem;
+    }
+
+    .l2,
+    .l4 {
+      bottom: 9vh;
+    }
+
+    .sports {
+      bottom: 22vh;
+    }
+  }
+
+  /* Without motion: every statement and the finished ring, read in order. */
+  @media (prefers-reduced-motion: reduce) {
+    .stage {
+      height: auto;
+      display: grid;
+      gap: 2rem;
+      padding: 6rem 1.5rem;
+    }
+
+    .line,
+    .obj,
+    .sports {
+      position: static;
+      translate: none;
+      max-width: 40ch;
+      opacity: 1;
+    }
+
+    .line :global(.w) {
+      color: var(--ink);
+    }
+  }
+</style>
+
+<script>
+  import { gsap, reducedMotion, words } from '../../scripts/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-manifesto]');
+  if (root && !reducedMotion) {
+    const [l1, l2, l3, l4] = [...root.querySelectorAll<HTMLElement>('[data-line]')].map(words);
+    const q = (s: string) => root.querySelector(s);
+    const ring = q('[data-ring-fill]');
+    const count = q('[data-ring-count]');
+    const ink = '#0b0b0b';
+
+    gsap.set([l3, l4].flat(), { opacity: 0 });
+    gsap.set(q('[data-sports]'), { y: 20 });
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: root, start: 'top top', end: '+=320%', pin: '.stage', scrub: 0.6 },
+    });
+
+    tl.to(l1, { color: ink, stagger: 0.04, duration: 0.3 }, 0)
+      .from(q('[data-coin]'), { scale: 0.6, opacity: 0, transformOrigin: '50% 50%', duration: 0.3 }, 0)
+      .to(l2, { color: ink, stagger: 0.04, duration: 0.25 }, 0.45)
+      // The coin drops into a lock, and the shackle snaps shut.
+      .to(q('[data-coin]'), { y: 40, scale: 0.4, opacity: 0, transformOrigin: '50% 50%', duration: 0.25 }, 0.8)
+      .to(q('[data-lock]'), { opacity: 1, duration: 0.15 }, 0.9)
+      .fromTo(q('[data-shackle]'), { y: -26 }, { y: 0, duration: 0.2, ease: 'back.out(3)' }, 1.0)
+      // First beat leaves; second beat arrives.
+      .to([l1, l2].flat(), { opacity: 0, duration: 0.2 }, 1.35)
+      .to([l3, l4].flat(), { opacity: 1, duration: 0.01 }, 1.5)
+      .to(l3, { color: ink, stagger: 0.04, duration: 0.3 }, 1.5)
+      .to(q('[data-lock]'), { opacity: 0, scale: 0.8, transformOrigin: '50% 50%', duration: 0.2 }, 1.55)
+      .to(q('[data-ring]'), { opacity: 1, duration: 0.15 }, 1.65)
+      .to(ring, { attr: { 'stroke-dashoffset': 0 }, duration: 0.6 }, 1.7)
+      .to(
+        { n: 0 },
+        {
+          n: 4,
+          duration: 0.6,
+          onUpdate() {
+            if (count) count.textContent = `${Math.round(this.targets()[0].n)}/4`;
+          },
+        },
+        1.7,
+      )
+      .to(q('[data-obj]'), { yPercent: -16, scale: 0.8, duration: 0.3 }, 2.0)
+      .to(q('[data-sports]'), { opacity: 1, y: 0, duration: 0.3 }, 2.05)
+      .to(l4, { color: ink, stagger: 0.04, duration: 0.3 }, 2.15)
+      .to({}, { duration: 0.3 });
+  }
+</script>

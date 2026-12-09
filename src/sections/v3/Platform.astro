@@ -1,0 +1,273 @@
+---
+/**
+ * How the money works, as four numbered spots that scroll sideways while the
+ * heading holds (legend.xyz's Platform section). Each spot has its own
+ * illustration on a light card. Narrow screens and reduced motion stack them.
+ */
+const spots = [
+  {
+    title: 'Locked, not spent.',
+    body: 'Your stake is held for the week, not taken. You approve it with Face ID or a fingerprint, and it only moves when the week is decided.',
+    art: 'lock',
+  },
+  {
+    title: 'Verified by your trackers.',
+    body: 'Strava, Apple Health and Health Connect report the workouts. Only recorded sessions count, so nobody has to take your word for it.',
+    art: 'verify',
+  },
+  {
+    title: 'A friend settles the rest.',
+    body: "When the data can't decide, your Spotter does. If they never answer within 48 hours, the Lock cracks in your favour.",
+    art: 'spotter',
+  },
+  {
+    title: 'A receipt for every payout.',
+    body: 'Cracked or locked out, every payout is recorded publicly, so you can see exactly where your money went.',
+    art: 'receipt',
+  },
+] as const;
+---
+
+<section id="platform" class="platform" data-platform aria-labelledby="platform-title">
+  <div class="inner">
+    <header class="head">
+      <p class="kicker t-overline">How the money works</p>
+      <h2 id="platform-title" class="title">your money,<br />handled.</h2>
+      <p class="lede">No wallets to connect, nothing to install, no fine print about where it goes. Just dollars, held fairly.</p>
+    </header>
+
+    <div class="rail">
+    <ol class="track" data-track role="list">
+      {
+        spots.map((s, i) => (
+          <li class="spot">
+            <div class="art" aria-hidden="true">
+              {s.art === 'lock' && (
+                <svg viewBox="0 0 240 160">
+                  <circle cx="72" cy="80" r="40" fill="#fff" stroke="#0b0b0b" stroke-opacity=".15" />
+                  <text x="72" y="89" text-anchor="middle" class="t">$10</text>
+                  <path d="M120 80 H148" stroke="#0b0b0b" stroke-opacity=".3" stroke-width="2" stroke-dasharray="3 4" />
+                  <path d="M152 76 l8 4 -8 4" fill="none" stroke="#0b0b0b" stroke-opacity=".3" stroke-width="2" />
+                  <path d="M176 70 v-12 a16 16 0 0 1 32 0 v12" fill="none" stroke="#0b0b0b" stroke-width="7" stroke-linecap="round" />
+                  <rect x="166" y="68" width="52" height="44" rx="12" fill="#0b0b0b" />
+                  <circle cx="192" cy="88" r="5" fill="#dbfd00" />
+                </svg>
+              )}
+              {s.art === 'verify' && (
+                <svg viewBox="0 0 240 160">
+                  {[36, 80, 124].map((y, k) => (
+                    <g>
+                      <rect x="22" y={y - 16} width="96" height="32" rx="16" fill="#fff" stroke="#0b0b0b" stroke-opacity=".12" />
+                      <circle cx="40" cy={y} r="7" fill={['#FC4C02', '#FF2D55', '#4285F4'][k]} />
+                      <rect x="54" y={y - 4} width="48" height="8" rx="4" fill="#0b0b0b" fill-opacity=".12" />
+                      <path d={`M118 ${y} C 150 ${y}, 150 80, 176 80`} fill="none" stroke="#0b0b0b" stroke-opacity=".25" stroke-width="2" />
+                    </g>
+                  ))}
+                  <circle cx="196" cy="80" r="24" fill="#0b0b0b" />
+                  <path d="M185 80 l8 8 14 -16" fill="none" stroke="#dbfd00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              )}
+              {s.art === 'spotter' && (
+                <svg viewBox="0 0 240 160">
+                  <circle cx="70" cy="70" r="26" fill="#cfd3c4" />
+                  <circle cx="70" cy="62" r="10" fill="#fff" />
+                  <path d="M52 86 a18 14 0 0 1 36 0" fill="#fff" />
+                  <circle cx="170" cy="70" r="26" fill="#0b0b0b" />
+                  <circle cx="170" cy="62" r="10" fill="#dbfd00" />
+                  <path d="M152 86 a18 14 0 0 1 36 0" fill="#dbfd00" />
+                  <path d="M100 70 H140" stroke="#0b0b0b" stroke-opacity=".3" stroke-width="2" stroke-dasharray="3 4" />
+                  <rect x="78" y="114" width="84" height="28" rx="14" fill="#fff" stroke="#0b0b0b" stroke-opacity=".12" />
+                  <text x="120" y="133" text-anchor="middle" class="s">48h or it cracks</text>
+                </svg>
+              )}
+              {s.art === 'receipt' && (
+                <svg viewBox="0 0 240 160">
+                  <path d="M70 14 h100 v132 l-10 -7 -10 7 -10 -7 -10 7 -10 -7 -10 7 -10 -7 -10 7 -10 -7 z" fill="#fff" stroke="#0b0b0b" stroke-opacity=".12" />
+                  {[34, 50, 66, 82].map((y, k) => (
+                    <g>
+                      <rect x="84" y={y} width={[44, 30, 52, 36][k]} height="6" rx="3" fill="#0b0b0b" fill-opacity=".14" />
+                      <rect x={148 - [18, 24, 14, 20][k]} y={y} width={[18, 24, 14, 20][k]} height="6" rx="3" fill="#0b0b0b" fill-opacity=".22" />
+                    </g>
+                  ))}
+                  <g transform="rotate(-12 150 112)">
+                    <rect x="112" y="98" width="76" height="28" rx="6" fill="none" stroke="#7a9400" stroke-width="2.5" />
+                    <text x="150" y="117" text-anchor="middle" class="stamp">PAID OUT</text>
+                  </g>
+                </svg>
+              )}
+            </div>
+            <p class="n">0{i + 1}</p>
+            <h3 class="spot-title">{s.title}</h3>
+            <p class="spot-body">{s.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .platform {
+    position: relative;
+    background: var(--on-light);
+    color: #0b0b0b;
+    overflow: hidden;
+  }
+
+  .inner {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(280px, 0.8fr) 2fr;
+    align-items: center;
+    gap: clamp(2rem, 4vw, 5rem);
+    padding: calc(var(--header-h) + 2rem) 0 4rem clamp(1.25rem, 5vw, 6rem);
+  }
+
+  .kicker {
+    color: rgba(11, 11, 11, 0.5);
+  }
+
+  .title {
+    margin-top: var(--space-3);
+    font-size: clamp(2.5rem, 1.4rem + 3.4vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    font-weight: 600;
+  }
+
+  .lede {
+    margin-top: var(--space-5);
+    max-width: 30ch;
+    color: rgba(11, 11, 11, 0.6);
+    line-height: 1.55;
+  }
+
+  /* The cards slide inside their own column and never cross the heading. */
+  .rail {
+    overflow: hidden;
+    margin-left: -20px;
+    padding-left: 20px;
+  }
+
+  .track {
+    display: flex;
+    gap: 20px;
+    list-style: none;
+    padding: 0 clamp(1.25rem, 5vw, 6rem) 0 0;
+    margin: 0;
+    width: max-content;
+  }
+
+  .spot {
+    width: clamp(280px, 26vw, 360px);
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+
+  .art {
+    aspect-ratio: 3 / 2;
+    display: grid;
+    place-items: center;
+    margin-bottom: 14px;
+    border-radius: 22px;
+    background: #e9e9e6;
+  }
+
+  .art svg {
+    width: 88%;
+    height: auto;
+  }
+
+  .art :global(.t) {
+    font: 700 22px system-ui;
+    letter-spacing: -0.5px;
+    fill: #0b0b0b;
+  }
+
+  .art :global(.s) {
+    font: 600 12px system-ui;
+    fill: #0b0b0b;
+  }
+
+  .art :global(.stamp) {
+    font: 800 13px system-ui;
+    letter-spacing: 1px;
+    fill: #7a9400;
+  }
+
+  .n {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: rgba(11, 11, 11, 0.4);
+  }
+
+  .spot-title {
+    font-size: 1.375rem;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+
+  .spot-body {
+    color: rgba(11, 11, 11, 0.62);
+    line-height: 1.55;
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+    .rail {
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+    }
+
+    .inner {
+      grid-template-columns: 1fr;
+      padding: 5rem 1.25rem;
+    }
+
+    .track {
+      width: auto;
+      flex-direction: column;
+      padding: 0;
+      gap: 3rem;
+    }
+
+    .spot {
+      width: 100%;
+      max-width: 520px;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, reducedMotion, wide } from '../../scripts/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-platform]');
+  const track = root?.querySelector<HTMLElement>('[data-track]');
+  const rail = root?.querySelector<HTMLElement>('.rail');
+  if (root && track && rail && !reducedMotion && wide()) {
+    const distance = () => Math.max(0, track.scrollWidth - rail.clientWidth + 20);
+    gsap.to(track, {
+      x: () => -distance(),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: root,
+        start: 'top top',
+        end: () => `+=${distance()}`,
+        pin: true,
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+      },
+    });
+    gsap.from(track.querySelectorAll('.art svg'), {
+      scale: 0.85,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.out',
+      stagger: 0.08,
+      scrollTrigger: { trigger: root, start: 'top 70%' },
+    });
+  }
+</script>

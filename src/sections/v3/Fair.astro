@@ -1,0 +1,191 @@
+---
+/**
+ * Fair by design (legend.xyz's "Secure by design"): one statement, one
+ * illustration, and the rules as an accordion. Every rule here is how the
+ * product works today; nothing is promised that is not built.
+ */
+const rules = [
+  {
+    q: 'Only recorded workouts count',
+    a: 'Workouts come from Strava, Apple Health or Health Connect. Entries typed in by hand do not count, so there is nothing to argue about.',
+  },
+  {
+    q: 'Your Spotter settles what the data can’t',
+    a: 'If a week is unclear, the friend you picked decides. They see your progress all week, so the call is never out of the blue.',
+  },
+  {
+    q: 'Silence works in your favour',
+    a: 'If your Spotter never answers within 48 hours, the Lock cracks and your stake comes back.',
+  },
+  {
+    q: 'Lost stakes go to charity, never to Lockd',
+    a: 'You pick the charity before you lock. Lockd does not keep a cent of a missed week.',
+  },
+  {
+    q: 'Every payout gets a receipt',
+    a: 'Each payout is recorded publicly, so you and the charity can both see it happened.',
+  },
+];
+---
+
+<section id="fair" class="fair" data-fair aria-labelledby="fair-title">
+  <div class="inner">
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 320 320">
+        <defs>
+          <radialGradient id="fairglow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#dbfd00" stop-opacity=".35" />
+            <stop offset="1" stop-color="#dbfd00" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="160" cy="170" r="150" fill="url(#fairglow)" />
+        <path data-fair-shackle d="M112 150 V112 a48 48 0 0 1 96 0 V150" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" />
+        <rect x="84" y="140" width="152" height="124" rx="32" fill="#dbfd00" />
+        <path d="M128 202 l22 22 42 -46" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+
+    <div class="copy">
+      <p class="kicker t-overline">Fair by design</p>
+      <h2 id="fair-title" class="title">no catches.<br /><span>no fine print.</span></h2>
+      <p class="lede">Lockd never earns from a missed week. The rules are short, and they are the same for everyone.</p>
+
+      <div class="rules">
+        {
+          rules.map((r) => (
+            <details name="fair-rules">
+              <summary>
+                {r.q}
+                <span class="mark" aria-hidden="true" />
+              </summary>
+              <p>{r.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fair {
+    background: #050505;
+    padding: clamp(5rem, 4rem + 5vw, 9rem) clamp(1.25rem, 5vw, 6rem);
+  }
+
+  .inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    gap: clamp(2rem, 5vw, 6rem);
+    align-items: center;
+  }
+
+  .art svg {
+    width: min(420px, 80vw);
+    margin: 0 auto;
+    display: block;
+  }
+
+  .kicker {
+    color: var(--accent);
+  }
+
+  .title {
+    margin-top: var(--space-3);
+    font-size: clamp(2.5rem, 1.4rem + 3.4vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    font-weight: 600;
+  }
+
+  .title span {
+    color: var(--text-dim);
+  }
+
+  .lede {
+    margin-top: var(--space-5);
+    max-width: 40ch;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .rules {
+    margin-top: var(--space-7);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  details {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 20px 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mark {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+
+  .mark::before,
+  .mark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6px;
+    height: 2px;
+    background: var(--accent);
+    transition: transform var(--duration-normal) var(--ease-move);
+  }
+
+  .mark::after {
+    transform: rotate(90deg);
+  }
+
+  details[open] .mark::after {
+    transform: rotate(0);
+  }
+
+  details p {
+    padding-bottom: 20px;
+    max-width: 52ch;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 960px) {
+    .inner {
+      grid-template-columns: 0.9fr 1.1fr;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, reducedMotion } from '../../scripts/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-fair]');
+  if (root && !reducedMotion) {
+    gsap.fromTo(
+      root.querySelector('[data-fair-shackle]'),
+      { y: -30 },
+      { y: 0, ease: 'back.out(3)', duration: 0.5, scrollTrigger: { trigger: root, start: 'top 60%' } },
+    );
+  }
+</script>

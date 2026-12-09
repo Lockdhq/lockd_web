@@ -2,31 +2,27 @@
 export const prerender = true;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Opener from '../sections/Opener.astro';
-import Manifesto from '../sections/Manifesto.astro';
-import Story from '../sections/Story.astro';
-import Finale from '../sections/Finale.astro';
-import PillNav from '../components/PillNav.astro';
-import Stage3D from '../components/Stage3D.astro';
-import Cursor from '../components/Cursor.astro';
-import StakeCalculator from '../sections/StakeCalculator.astro';
-import Verification from '../sections/Verification.astro';
-import Trust from '../sections/Trust.astro';
+import Hero from '../sections/v3/Hero.astro';
+import Manifesto from '../sections/v3/Manifesto.astro';
+import Features from '../sections/v3/Features.astro';
+import CrackIt from '../sections/v3/CrackIt.astro';
+import Platform from '../sections/v3/Platform.astro';
+import Fair from '../sections/v3/Fair.astro';
 import Faq from '../sections/Faq.astro';
-import Cta from '../sections/Cta.astro';
+import FooterScene from '../sections/v3/FooterScene.astro';
+import PillNav from '../components/PillNav.astro';
+import Cursor from '../components/Cursor.astro';
 ---
 
 <BaseLayout>
-  <Opener />
+  <Hero />
   <Manifesto />
-  <Story />
-  <Finale />
-  <StakeCalculator />
-  <Verification />
-  <Trust />
+  <Features />
+  <CrackIt />
+  <Platform />
+  <Fair />
   <Faq />
-  <Cta />
+  <FooterScene />
   <PillNav />
-  <Stage3D />
   <Cursor />
 </BaseLayout>
