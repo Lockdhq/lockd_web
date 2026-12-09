@@ -1,70 +1,45 @@
 ---
 /**
- * The closing beat: a headline split either side of the phone, the way
- * Legend ends its feature run. Narrow screens stack the halves.
+ * The closing beat: one line, big, and the way in. Type only; the page is
+ * about the product, not the device.
  */
-import PhoneMedia from '../components/PhoneMedia.astro';
 ---
 
-<section class="finale" aria-labelledby="finale-title">
+<section class="finale" data-stage-section="finale" aria-labelledby="finale-title">
   <h2 id="finale-title" class="finale-title">
-    <span class="half left">skip the</span>
-    <span class="phone">
-      <PhoneMedia
-        video="app-week-result"
-        width={260}
-        alt="The end-of-week screen in Lockd: the stake coming back after a kept week."
-      />
-    </span>
-    <span class="half right">excuses.</span>
+    <span>skip the</span>
+    <span class="accent">excuses.</span>
   </h2>
   <p class="finale-note">No streak to fake and nobody to talk round. You trained, or you didn't.</p>
+  <a class="btn btn-accent btn-lg" href="#waitlist">Join the waitlist</a>
 </section>
 
 <style>
   .finale {
-    padding-block: clamp(4rem, 3rem + 5vw, 8rem);
+    padding-block: clamp(5rem, 4rem + 8vw, 11rem);
     display: grid;
     justify-items: center;
     gap: var(--space-6);
     text-align: center;
     overflow: hidden;
+    background: radial-gradient(70% 60% at 50% 100%, rgba(219, 253, 0, 0.08), transparent 70%);
   }
 
   .finale-title {
     display: grid;
-    justify-items: center;
-    gap: var(--space-5);
-    font-size: clamp(2.75rem, 1.4rem + 5vw, 6rem);
-    line-height: 0.95;
-    letter-spacing: -0.05em;
+    font-size: clamp(3.5rem, 1.5rem + 9vw, 11rem);
+    line-height: 0.88;
+    letter-spacing: -0.06em;
     font-weight: 700;
     text-transform: lowercase;
   }
 
-  .right {
+  .accent {
     color: var(--accent);
   }
 
   .finale-note {
     max-width: 40ch;
     color: var(--text-muted);
-  }
-
-  @media (min-width: 900px) {
-    .finale-title {
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: clamp(1.5rem, 3vw, 3.5rem);
-      width: min(1200px, 100% - 3rem);
-    }
-
-    .left {
-      justify-self: end;
-    }
-
-    .right {
-      justify-self: start;
-    }
   }
 </style>

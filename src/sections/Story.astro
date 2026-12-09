@@ -94,7 +94,7 @@ const stakeBars = [2, 5, 10, 15, 20, 25];
 const num = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
-<section id="features" class="features" data-features style={`--count:${features.length}`} aria-label="Features">
+<section id="features" class="features" data-features data-stage-section="features" style={`--count:${features.length}`} aria-label="Features">
   <div class="pin" aria-hidden="true">
     <div class="frame">
       <div class="col col-left">
@@ -102,7 +102,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
           features.map((f, i) => (
             <div class="swap" data-swap={i}>
               <p class="label t-overline">Feature {num(i)}</p>
-              <p class="title">{f.title.split('\n').map((line, j) => (j ? [<br />, line] : line))}</p>
+              <p class="title" data-words>{f.title.split('\n').map((line, j) => (j ? [<br />, line] : line))}</p>
             </div>
           ))
         }
@@ -138,7 +138,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         {
           features.map((f, i) => (
             <div class="swap" data-swap={i}>
-              <p class="note">{f.note}</p>
+              <p class="note" data-words>{f.note}</p>
               <div class="visual">
                 {f.visual === 'sports' && (
                   <div class="v-grid">
@@ -354,6 +354,26 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       transform: none;
     }
 
+    .swap :global(.w) {
+      opacity: 0.12;
+      transition: opacity var(--duration-slow) var(--ease-move);
+      transition-delay: calc(var(--i) * 22ms);
+    }
+
+    .swap.on :global(.w) {
+      opacity: 1;
+    }
+
+    /* With 3D on, the stage's phone stands in the middle column. */
+    :global(html.has-3d) .col-mid :global(.phone) {
+      visibility: hidden;
+    }
+
+    /* The dark panel rises over the light manifesto like a curtain. */
+    .frame {
+      box-shadow: 0 -40px 80px -40px rgba(0, 0, 0, 0.6);
+    }
+
     .col-left .swap {
       gap: var(--space-3);
     }
@@ -567,6 +587,9 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 </style>
 
 <script>
+  import { splitWords } from '../scripts/words';
+  document.querySelectorAll<HTMLElement>('[data-features] .pin [data-words]').forEach(splitWords);
+
   const root = document.querySelector<HTMLElement>('[data-features]');
   const wide = window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
 
