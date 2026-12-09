@@ -390,12 +390,13 @@ export function startStage(canvas: HTMLCanvasElement, config: { features: string
 
   let shownScreen = '';
   let running = true;
-  const clock = new THREE.Clock();
+  const timer = new THREE.Timer();
 
   const tick = () => {
     if (!running) return;
     requestAnimationFrame(tick);
-    const t = clock.getElapsedTime();
+    timer.update();
+    const t = timer.getElapsed();
     const s = stage();
     const target = pose(s);
 
