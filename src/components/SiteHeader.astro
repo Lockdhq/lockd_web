@@ -6,12 +6,6 @@ import Wordmark from './Wordmark.astro';
   <div class="container header-inner">
     <Wordmark href="/" />
 
-    <nav aria-label="Page sections" class="header-nav">
-      <a href="#how-it-works">How it works</a>
-      <a href="#stake">Your stake</a>
-      <a href="#verification">Verification</a>
-      <a href="#faq">Questions</a>
-    </nav>
 
     <a class="btn btn-accent btn-sm header-cta" href="#waitlist">Join the waitlist</a>
   </div>
@@ -34,34 +28,7 @@ import Wordmark from './Wordmark.astro';
     min-height: 60px;
   }
 
-  .header-nav {
-    display: none;
-    margin-inline-start: auto;
-    gap: var(--space-5);
-  }
-
-  .header-nav a {
-    color: var(--text-muted);
-    text-decoration: none;
-    font-size: 0.9375rem;
-    transition: color var(--duration-fast) var(--ease-move);
-  }
-
-  .header-nav a:hover {
-    color: var(--text);
-  }
-
   .header-cta {
     margin-inline-start: auto;
-  }
-
-  @media (min-width: 800px) {
-    .header-nav {
-      display: flex;
-    }
-
-    .header-cta {
-      margin-inline-start: 0;
-    }
   }
 </style>

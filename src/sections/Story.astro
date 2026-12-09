@@ -1,237 +1,256 @@
 ---
 /**
- * The page's spine: one phone held in the middle while the story scrolls past
- * it on both sides, and its screen changes with each chapter.
+ * Features, told inside one framed panel that stays on screen while the page
+ * scrolls: a numbered headline on the left, the phone in the middle, and a
+ * short note with a supporting visual on the right. All three change together.
  *
- * Wide screens: a three-column grid. The phone sits in the centre column,
- * sticky for the whole section; chapters alternate left and right, and the one
- * crossing the middle of the viewport picks the clip. Narrow screens: there is
- * no room beside a phone, so each chapter carries its own.
+ * Wide screens pin the panel and step through the features with scroll.
+ * Narrow screens (and reduced motion) stack each feature with its own phone.
  *
- * Copy follows lockd_docs: lost stakes go to a charity you choose, never to
- * Lockd; no betting language; nothing claimed that the app does not do.
+ * Copy follows lockd_docs: a lost stake goes to the charity you picked, never
+ * to Lockd; no betting language; nothing the app does not do.
  */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import PhoneFrame from '../components/PhoneFrame.astro';
 import PhoneMedia from '../components/PhoneMedia.astro';
 import { stake } from '../data/site';
+import { providers } from '../data/providers';
 import stakeStill from '../assets/app/app-stake.png';
 
-type Chapter = {
+type Visual = 'sports' | 'stake' | 'trackers' | 'route' | 'spotter' | 'outcome' | 'streak';
+
+type Feature = {
   id: string;
-  overline: string;
   title: string;
-  body: string;
-  /** A clip in /public/media, or a still for screens without one. */
+  note: string;
+  visual: Visual;
   video?: string;
   still?: ImageMetadata;
   alt: string;
 };
 
-const chapters: Chapter[] = [
+const features: Feature[] = [
   {
     id: 'goal',
-    overline: 'Any sport',
-    title: 'pick your week',
-    body: 'Gym sessions, runs, rides, swims, football, tennis, climbing. Choose how many sessions and how long each has to be. That is the whole goal.',
+    title: 'any sport.\nyour week.',
+    note: 'Gym, runs, rides, swims, football, tennis, climbing. Pick how many sessions and how long each has to be. That is the whole goal.',
+    visual: 'sports',
     video: 'app-create-lock',
     alt: 'Creating a Lock: choosing a goal, picking a Spotter, typing a stake on a large keypad and holding to lock it in.',
   },
   {
     id: 'stake',
-    overline: `From $${stake.min}`,
-    title: 'put money on it',
-    body: `Lock anything from $${stake.min} to $${stake.max}. Before you hold to confirm, you see exactly what happens either way, so nothing about it is a surprise.`,
+    title: 'put money\non it.',
+    note: `Lock anything from $${stake.min} to $${stake.max}. Before you hold to confirm, you see exactly what happens either way.`,
+    visual: 'stake',
     still: stakeStill,
     alt: 'The stake step: a dollar amount in large lime numerals on a keypad, with the range beneath it.',
   },
   {
     id: 'work',
-    overline: 'Nothing to log',
-    title: 'train how you already do',
-    body: 'Strava, Apple Health and Health Connect already know when you trained. Lockd reads it from there. No timer to start, no photo to upload.',
+    title: 'train how you\nalready do.',
+    note: 'Lockd reads the workouts your trackers already have. No timer to start, no photo to upload, nothing to log.',
+    visual: 'trackers',
     video: 'app-today',
     alt: "Lockd's home screen: a progress ring showing workouts done this week, who is watching, and what is left to do.",
   },
   {
     id: 'squad',
-    overline: 'Your squad',
-    title: 'friends on the map',
-    body: "See your friends' runs and rides drawn on the map minutes after they finish. Nudge someone who is falling behind, cheer someone who isn't.",
+    title: 'friends on\nthe map.',
+    note: "See your friends' runs and rides drawn on the map minutes after they finish. Nudge whoever is behind.",
+    visual: 'route',
     video: 'app-live',
     alt: "Lockd's Squad tab: friends' routes on a map and the Locks you are spotting.",
   },
   {
     id: 'spotter',
-    overline: 'A friend in your corner',
-    title: 'a spotter keeps it fair',
-    body: 'Pick a friend as your Spotter. They follow your week, and if the data can’t settle something, they do. If they never answer, the Lock cracks in your favour.',
+    title: 'a friend keeps\nit fair.',
+    note: "Your Spotter follows your week. If the data can't settle something, they do. If they never answer, the Lock cracks in your favour.",
+    visual: 'spotter',
     video: 'app-profile',
     alt: 'A profile in Lockd: their week, Locks kept, current streak and recent workouts.',
   },
   {
     id: 'outcome',
-    overline: 'Sunday night',
-    title: 'crack it, or get locked out',
-    body: 'Hit the goal and the Lock cracks: every cent comes back. Miss it and the stake goes to the charity you picked. Never to Lockd, and every payout comes with a public receipt.',
+    title: 'crack it, or\nget locked out.',
+    note: 'Hit the goal and every cent comes back. Miss it and the stake goes to the charity you picked. Never to Lockd.',
+    visual: 'outcome',
     video: 'app-week-result',
     alt: 'The end-of-week screen: money back to you in a lime ring, the week summarised, and a badge unlocked.',
   },
   {
     id: 'streak',
-    overline: 'Week after week',
-    title: 'streaks you earned',
-    body: 'Every kept week adds to your record. Badges mark the streaks that took real work, and your profile shows them to the friends who watched you do it.',
+    title: 'streaks you\nearned.',
+    note: 'Every kept week adds to your record. Badges mark the streaks that took real work.',
+    visual: 'streak',
     video: 'app-badge',
     alt: 'A badge unlocking in Lockd after a streak of kept weeks.',
   },
 ];
+
+const sportGrid = ['Run', 'Ride', 'Swim', 'Gym', 'HIIT', 'Yoga', 'Football', 'Basketball', 'Tennis', 'Padel', 'Climb', 'Row'];
+const stakeBars = [2, 5, 10, 15, 20, 25];
+const num = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
-<section class="story" data-story aria-labelledby="story-title">
-  <header class="story-intro container">
-    <p class="eyebrow t-overline story-in" style="--d:0ms">Sport goals, with money on them</p>
-    <h1 id="story-title" class="story-title story-in" style="--d:60ms">
-      put money on it.<br /><span class="accent">then go get it back.</span>
-    </h1>
-    <p class="t-subhead story-sub story-in" style="--d:140ms">
-      Stake from ${stake.min} on your training week. <strong>Crack</strong> the Lock and it all comes back.
-      Get <strong>locked out</strong> and it goes to charity.
-    </p>
-    <div class="story-actions story-in" style="--d:220ms">
-      <a class="btn btn-accent btn-lg" href="#waitlist">Join the waitlist</a>
-    </div>
-  </header>
+<section id="features" class="features" data-features style={`--count:${features.length}`} aria-label="Features">
+  <div class="pin" aria-hidden="true">
+    <div class="frame">
+      <div class="col col-left">
+        {
+          features.map((f, i) => (
+            <div class="swap" data-swap={i}>
+              <p class="label t-overline">Feature {num(i)}</p>
+              <p class="title">{f.title.split('\n').map((line, j) => (j ? [<br />, line] : line))}</p>
+            </div>
+          ))
+        }
+      </div>
 
-  <div class="story-grid container" id="how-it-works">
-    <div class="story-stage" aria-hidden="true">
-      <div class="story-sticky">
-        <div class="story-glow"></div>
-        <PhoneFrame width={300}>
-          <div class="layer on" data-layer="intro">
-            <video
-              src="/media/app-onboarding.mp4"
-              poster="/media/app-onboarding.jpg"
-              muted
-              loop
-              playsinline
-              disablepictureinpicture
-              preload="auto"
-              tabindex="-1"></video>
-          </div>
+      <div class="col col-mid">
+        <div class="phone-glow"></div>
+        <PhoneFrame width={290}>
           {
-            chapters.map((c) => (
-              <div class="layer" data-layer={c.id}>
-                {c.video ? (
+            features.map((f, i) => (
+              <div class="layer" data-swap={i}>
+                {f.video ? (
                   <video
-                    src={`/media/${c.video}.mp4`}
-                    poster={`/media/${c.video}.jpg`}
+                    src={`/media/${f.video}.mp4`}
+                    poster={`/media/${f.video}.jpg`}
                     muted
                     loop
                     playsinline
                     disablepictureinpicture
-                    preload="none"
+                    preload={i === 0 ? 'auto' : 'none'}
                     tabindex="-1"
                   />
-                ) : c.still ? (
-                  <Image src={c.still} alt="" width={620} loading="lazy" format="avif" />
+                ) : f.still ? (
+                  <Image src={f.still} alt="" width={580} loading="lazy" format="avif" />
                 ) : null}
               </div>
             ))
           }
         </PhoneFrame>
       </div>
-    </div>
 
-    <ol class="chapters" role="list">
-      {
-        chapters.map((c, i) => (
-          <li
-            class:list={['chapter', i % 2 === 0 ? 'left' : 'right']}
-            data-chapter={c.id}
-            style={`--row:${i + 1}`}
-          >
-            <p class="chapter-over t-overline">{c.overline}</p>
-            <h2 class="chapter-title">{c.title}</h2>
-            <p class="chapter-body">{c.body}</p>
-            <div class="chapter-phone">
-              {c.video ? (
-                <PhoneMedia video={c.video} alt={c.alt} width={260} />
-              ) : c.still ? (
-                <PhoneFrame width={260} label={c.alt}>
-                  <Image src={c.still} alt="" width={520} loading="lazy" format="avif" />
-                </PhoneFrame>
-              ) : null}
+      <div class="col col-right">
+        {
+          features.map((f, i) => (
+            <div class="swap" data-swap={i}>
+              <p class="note">{f.note}</p>
+              <div class="visual">
+                {f.visual === 'sports' && (
+                  <div class="v-grid">
+                    {sportGrid.map((s) => (
+                      <span>{s}</span>
+                    ))}
+                  </div>
+                )}
+                {f.visual === 'stake' && (
+                  <div class="v-bars">
+                    {stakeBars.map((v) => (
+                      <div class:list={['bar', { on: v === stake.default }]} style={`--h:${20 + (v / stake.max) * 80}%`}>
+                        <span>${v}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {f.visual === 'trackers' && (
+                  <div class="v-trackers">
+                    {providers.map((p) => (
+                      <div class="tracker">
+                        {p.icon.kind === 'image' ? (
+                          <Image src={p.icon.src} alt="" width={56} height={56} />
+                        ) : (
+                          <svg viewBox={p.icon.viewBox} width="28" height="28">
+                            <path d={p.icon.path} fill={p.icon.color} />
+                          </svg>
+                        )}
+                        <span>{p.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {f.visual === 'route' && (
+                  <svg class="v-route" viewBox="0 0 200 120">
+                    <path d="M10 100 C 40 30, 70 30, 95 60 S 150 105, 190 25" />
+                    <circle cx="190" cy="25" r="5" />
+                  </svg>
+                )}
+                {f.visual === 'spotter' && (
+                  <ol class="v-steps">
+                    <li>Trackers decide most weeks</li>
+                    <li>Unclear? Your Spotter decides</li>
+                    <li>No answer in 48h: it cracks</li>
+                  </ol>
+                )}
+                {f.visual === 'outcome' && (
+                  <div class="v-outcome">
+                    <div class="won">
+                      <span>Cracked</span>
+                      <strong>Back to you</strong>
+                    </div>
+                    <div class="lost">
+                      <span>Locked out</span>
+                      <strong>To your charity</strong>
+                    </div>
+                  </div>
+                )}
+                {f.visual === 'streak' && (
+                  <div class="v-streak">
+                    {[1, 2, 3, 4, 5, 6].map((w) => (
+                      <span class:list={{ on: w <= 4 }}>W{w}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </li>
-        ))
-      }
-    </ol>
+          ))
+        }
+      </div>
+    </div>
   </div>
+
+  {/* The readable version: always in the DOM for screen readers, shown on
+      narrow screens and with reduced motion. */}
+  <ol class="stack container" role="list">
+    {
+      features.map((f, i) => (
+        <li class="stack-item">
+          <p class="label t-overline">Feature {num(i)}</p>
+          <h2 class="title">{f.title.replace('\n', ' ')}</h2>
+          <p class="note">{f.note}</p>
+          <div class="stack-phone">
+            {f.video ? (
+              <PhoneMedia video={f.video} alt={f.alt} width={250} />
+            ) : f.still ? (
+              <PhoneFrame width={250} label={f.alt}>
+                <Image src={f.still} alt="" width={500} loading="lazy" format="avif" />
+              </PhoneFrame>
+            ) : null}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
 </section>
 
 <style>
-  .story {
+  .features {
     position: relative;
-    padding-block: clamp(2.5rem, 2rem + 4vw, 6rem) clamp(3rem, 2rem + 4vw, 6rem);
-    overflow-x: clip;
+    background: var(--bg);
   }
 
-  .story-intro {
-    text-align: center;
-    display: grid;
-    justify-items: center;
-    gap: var(--space-4);
-  }
-
-  .story-title {
-    font-size: clamp(2.75rem, 1.6rem + 5.4vw, 6.25rem);
-    line-height: 0.95;
-    letter-spacing: -0.055em;
-    font-weight: 800;
-    text-transform: lowercase;
-  }
-
-  .story-title .accent {
-    color: var(--accent);
-  }
-
-  .story-sub {
-    max-width: 40ch;
-    color: var(--text-muted);
-  }
-
-  .story-sub strong {
-    color: var(--text);
-  }
-
-  .story-actions {
-    margin-top: var(--space-2);
-  }
-
-  .story-in {
-    animation: story-in var(--duration-max) var(--ease-enter) both;
-    animation-delay: var(--d);
-  }
-
-  @keyframes story-in {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-  }
-
-  /* Narrow: chapters stack, each with its own phone; the centre stage is hidden. */
-  .story-grid {
-    margin-top: var(--space-8);
-  }
-
-  .story-stage {
+  .pin {
     display: none;
   }
 
-  .chapter {
+  .stack {
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+
+  .stack-item {
     padding-block: var(--space-7);
     display: grid;
     justify-items: center;
@@ -239,104 +258,108 @@ const chapters: Chapter[] = [
     gap: var(--space-3);
   }
 
-  .chapter-over {
+  .label {
     color: var(--accent);
   }
 
-  .chapter-title {
-    font-size: clamp(2rem, 1.3rem + 2.6vw, 3.25rem);
-    line-height: 1;
-    letter-spacing: -0.045em;
-    font-weight: 800;
-    text-transform: lowercase;
-    max-width: 14ch;
+  .title {
+    font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+    font-weight: 600;
   }
 
-  .chapter-body {
-    max-width: 38ch;
+  .note {
+    max-width: 36ch;
     color: var(--text-muted);
-    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    font-size: 1rem;
     line-height: 1.55;
   }
 
-  .chapter-phone {
+  .stack-phone {
     margin-top: var(--space-4);
-    display: flex;
-    justify-content: center;
   }
 
-  /* Wide: phone in the middle for the whole story, chapters either side. */
-  @media (min-width: 1024px) {
-    .story-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px minmax(0, 1fr);
-      column-gap: clamp(2rem, 1rem + 3vw, 5rem);
-      margin-top: calc(-1 * var(--space-4));
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .features {
+      height: calc(var(--count) * 90vh + 10vh);
     }
 
-    .story-stage {
+    /* Visually hidden but still read by screen readers. */
+    .stack {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      padding: 0;
+    }
+
+    .pin {
       display: block;
-      grid-column: 2;
-      grid-row: 1;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: calc(var(--header-h) + 12px) clamp(1rem, 2vw, 2rem) 88px;
+    }
+
+    .frame {
+      position: relative;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr minmax(320px, 0.9fr) 1fr;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 22px 22px,
+        var(--bg-elevated);
+      overflow: hidden;
+    }
+
+    .col {
       position: relative;
     }
 
-    .story-sticky {
-      position: sticky;
-      top: max(calc(var(--header-h) + 16px), calc(50vh - 320px));
-      display: flex;
-      justify-content: center;
-      padding-top: var(--space-6);
-    }
-
-    .story-glow {
-      position: absolute;
-      z-index: -1;
-      inset: 5% -40%;
-      background: radial-gradient(closest-side, rgba(219, 253, 0, 0.14), transparent 72%);
-      filter: blur(30px);
-    }
-
-    .chapters {
-      grid-column: 1 / -1;
-      grid-row: 1;
+    .col-mid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px minmax(0, 1fr);
-      column-gap: inherit;
-      padding-top: 72vh; /* the intro screen gets the phone to itself first */
+      place-items: center;
+      border-inline: 1px solid var(--border);
+      background: var(--bg-elevated);
     }
 
-    .chapter {
-      grid-row: var(--row);
-      min-height: 88vh;
-      align-content: center;
-      padding-block: var(--space-6);
-      opacity: 0.25;
-      transform: translateY(8px);
+    .phone-glow {
+      position: absolute;
+      inset: 20% 10%;
+      background: radial-gradient(closest-side, rgba(219, 253, 0, 0.12), transparent 72%);
+      filter: blur(24px);
+    }
+
+    .swap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(1.5rem, 3vw, 3.5rem);
+      opacity: 0;
+      transform: translateY(14px);
       transition:
         opacity var(--duration-slow) var(--ease-move),
         transform var(--duration-slow) var(--ease-move);
     }
 
-    .chapter.left {
-      grid-column: 1;
-      justify-items: end;
-      text-align: right;
-    }
-
-    .chapter.right {
-      grid-column: 3;
-      justify-items: start;
-      text-align: left;
-    }
-
-    .chapter.on {
+    .swap.on {
       opacity: 1;
       transform: none;
     }
 
-    .chapter-phone {
-      display: none;
+    .col-left .swap {
+      gap: var(--space-3);
+    }
+
+    .col-right .swap {
+      gap: var(--space-6);
     }
 
     .layer {
@@ -357,87 +380,236 @@ const chapters: Chapter[] = [
       object-fit: cover;
       display: block;
     }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .story-in {
-      animation: none;
+    .visual {
+      max-width: 340px;
     }
 
-    .chapter,
-    .layer {
-      transition: none;
+    .v-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .v-grid span {
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .v-grid span:nth-child(3n) {
+      border-right: 0;
+    }
+
+    .v-grid span:nth-last-child(-n + 3) {
+      border-bottom: 0;
+    }
+
+    .v-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 160px;
+    }
+
+    .bar {
+      flex: 1;
+      height: var(--h);
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .bar.on {
+      background: repeating-linear-gradient(135deg, var(--accent-dim) 0 6px, transparent 6px 12px);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .v-trackers {
+      display: grid;
+      gap: 10px;
+    }
+
+    .tracker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-weight: 600;
+    }
+
+    .tracker img,
+    .tracker svg {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+
+    .v-route {
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .v-route path {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 400;
+      stroke-dashoffset: 400;
+    }
+
+    .swap.on .v-route path {
+      animation: draw var(--duration-max) var(--ease-enter) forwards;
+    }
+
+    .v-route circle {
+      fill: var(--accent);
+    }
+
+    @keyframes draw {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .v-steps {
+      display: grid;
+      gap: 10px;
+      counter-reset: step;
+      list-style: none;
+      padding: 0;
+    }
+
+    .v-steps li {
+      counter-increment: step;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+    }
+
+    .v-steps li::before {
+      content: counter(step, decimal-leading-zero) '  ';
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .v-outcome {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .v-outcome > div {
+      display: grid;
+      gap: 6px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .v-outcome span {
+      font-size: 0.8125rem;
+      color: var(--text-dim);
+    }
+
+    .v-outcome .won {
+      border-color: var(--accent);
+    }
+
+    .v-outcome .won strong {
+      color: var(--accent);
+    }
+
+    .v-outcome .lost strong {
+      color: var(--danger);
+    }
+
+    .v-streak {
+      display: flex;
+      gap: 8px;
+    }
+
+    .v-streak span {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .v-streak span.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-on);
+      font-weight: 700;
     }
   }
 </style>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-story]');
-  const wide = window.matchMedia('(min-width: 1024px)');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.querySelector<HTMLElement>('[data-features]');
+  const wide = window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
 
   if (root) {
-    const chapters = [...root.querySelectorAll<HTMLElement>('[data-chapter]')];
-    const layers = new Map(
-      [...root.querySelectorAll<HTMLElement>('[data-layer]')].map((el) => [el.dataset.layer!, el])
-    );
-    let active = 'intro';
-    let visible = true;
+    const count = root.querySelectorAll('.col-left [data-swap]').length;
+    const parts = [...root.querySelectorAll<HTMLElement>('.pin [data-swap]')];
+    let active = -1;
+    let frame = 0;
 
-    const sync = () => {
-      for (const [id, layer] of layers) {
-        layer.classList.toggle('on', id === active);
-        const clip = layer.querySelector('video');
+    const show = (index: number) => {
+      if (index === active) return;
+      active = index;
+      for (const el of parts) {
+        const on = Number(el.dataset.swap) === index;
+        el.classList.toggle('on', on);
+        const clip = el.querySelector('video');
         if (!clip) continue;
-        if (id === active && visible && wide.matches && !reduced) clip.play().catch(() => {});
-        else clip.pause();
+        if (on) {
+          clip.preload = 'auto';
+          clip.currentTime = 0;
+          clip.play().catch(() => {});
+        } else clip.pause();
       }
-      chapters.forEach((c) => c.classList.toggle('on', c.dataset.chapter === active));
     };
 
-    const pick = (id: string) => {
-      if (id === active) return;
-      active = id;
-      const clip = layers.get(id)?.querySelector('video');
-      if (clip) {
-        clip.preload = 'auto';
-        clip.currentTime = 0;
-      }
-      sync();
+    // Scroll progress through the section picks the feature.
+    const update = () => {
+      frame = 0;
+      if (!wide.matches) return;
+      const rect = root.getBoundingClientRect();
+      const travel = rect.height - window.innerHeight;
+      const progress = Math.min(0.9999, Math.max(0, -rect.top / Math.max(1, travel)));
+      show(Math.floor(progress * count));
+      const inView = rect.top < window.innerHeight && rect.bottom > 0;
+      if (!inView) parts.forEach((el) => el.querySelector('video')?.pause());
     };
 
-    // The chapter crossing the middle of the viewport owns the phone.
-    const watcher = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) pick((entry.target as HTMLElement).dataset.chapter!);
-        }
-      },
-      { rootMargin: '-45% 0px -45% 0px' }
-    );
-    chapters.forEach((c) => watcher.observe(c));
-
-    // Back above the first chapter: the intro screen returns.
-    const first = chapters[0];
-    if (first) {
-      new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting && entry.boundingClientRect.top > 0) pick('intro');
-        },
-        { rootMargin: '-45% 0px -45% 0px' }
-      ).observe(first);
-    }
-
-    // Only play while the section is on screen.
-    new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        sync();
-      },
-      { threshold: 0.02 }
-    ).observe(root);
-
-    wide.addEventListener('change', sync);
-    sync();
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    wide.addEventListener('change', onScroll);
+    update();
   }
 </script>

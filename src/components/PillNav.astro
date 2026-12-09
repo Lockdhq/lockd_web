@@ -1,0 +1,81 @@
+---
+/**
+ * The floating section nav at the bottom of the screen (as on legend.xyz).
+ * The link for the section in view is marked current as you scroll.
+ */
+const links = [
+  { href: '#manifesto', label: 'Manifesto' },
+  { href: '#features', label: 'Features' },
+  { href: '#stake', label: 'Stake' },
+  { href: '#faq', label: 'FAQ' },
+];
+---
+
+<nav class="pill-nav" aria-label="Page sections" data-pill-nav>
+  {links.map((l) => <a href={l.href}>{l.label}</a>)}
+</nav>
+
+<style>
+  .pill-nav {
+    position: fixed;
+    z-index: 60;
+    bottom: 20px;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    gap: 2px;
+    padding: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, #0b0b0b 88%, transparent);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.8);
+  }
+
+  .pill-nav a {
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-move), background var(--duration-fast) var(--ease-move);
+  }
+
+  .pill-nav a:hover,
+  .pill-nav a:focus-visible {
+    color: var(--text);
+  }
+
+  .pill-nav a[aria-current='true'] {
+    color: var(--accent-on);
+    background: var(--accent);
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-pill-nav]');
+  if (nav) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
+    const targets = links
+      .map((a) => document.querySelector<HTMLElement>(a.hash))
+      .filter((el): el is HTMLElement => el !== null);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const mid = window.innerHeight / 2;
+      let current = -1;
+      targets.forEach((t, i) => {
+        const r = t.getBoundingClientRect();
+        if (r.top <= mid && r.bottom > mid) current = i;
+      });
+      links.forEach((a, i) => a.setAttribute('aria-current', String(i === current)));
+    };
+    window.addEventListener('scroll', () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    }, { passive: true });
+    update();
+  }
+</script>

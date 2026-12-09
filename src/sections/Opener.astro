@@ -1,0 +1,99 @@
+---
+/**
+ * The first screen: the promise in one line, one action, and nothing else.
+ * Legend opens on a full-bleed photograph; there is no real Lockd photography
+ * yet, so this is type on black with the brand glow rather than stock imagery.
+ */
+import { stake } from '../data/site';
+---
+
+<section class="opener" aria-labelledby="opener-title">
+  <div class="opener-glow" aria-hidden="true"></div>
+  <div class="container opener-inner">
+    <p class="eyebrow t-overline in" style="--d:0ms">Sport goals, with money on them</p>
+    <h1 id="opener-title" class="opener-title in" style="--d:60ms">
+      put money on it.<br /><span class="accent">then go get it back.</span>
+    </h1>
+    <p class="t-subhead opener-sub in" style="--d:140ms">
+      Stake from ${stake.min} on your training week. <strong>Crack</strong> the Lock and it all comes back.
+    </p>
+    <a class="btn btn-accent btn-lg in" style="--d:220ms" href="#waitlist">Join the waitlist</a>
+  </div>
+  <p class="scroll-hint" aria-hidden="true">Scroll</p>
+</section>
+
+<style>
+  .opener {
+    position: relative;
+    min-height: calc(100vh - var(--header-h));
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .opener-glow {
+    position: absolute;
+    inset: auto -20% -45% -20%;
+    height: 80%;
+    background: radial-gradient(closest-side, rgba(219, 253, 0, 0.16), transparent 70%);
+    filter: blur(40px);
+  }
+
+  .opener-inner {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-5);
+  }
+
+  .opener-title {
+    font-size: clamp(3rem, 1.6rem + 6vw, 7rem);
+    line-height: 0.93;
+    letter-spacing: -0.055em;
+    font-weight: 800;
+    text-transform: lowercase;
+  }
+
+  .opener-title .accent {
+    color: var(--accent);
+  }
+
+  .opener-sub {
+    max-width: 36ch;
+    color: var(--text-muted);
+  }
+
+  .opener-sub strong {
+    color: var(--text);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 96px;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .in {
+    animation: in var(--duration-max) var(--ease-enter) both;
+    animation-delay: var(--d);
+  }
+
+  @keyframes in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .in {
+      animation: none;
+    }
+  }
+</style>

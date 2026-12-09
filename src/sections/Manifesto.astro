@@ -1,0 +1,220 @@
+---
+/**
+ * Opening manifesto, on the light side of the palette (onLight #FFFAFA).
+ * One screen stays pinned while scrolling plays two beats: the problem,
+ * then what Lockd changes. Statements sit at the edges with a small piece
+ * of the app between them, the way a page is read rather than shouted.
+ * Reduced motion: both beats are shown, one after the other, without pinning.
+ */
+import { stake } from '../data/site';
+
+const sports = ['Run', 'Ride', 'Swim', 'Gym', 'Football', 'Tennis', 'Climb', 'Yoga'];
+---
+
+<section id="manifesto" class="manifesto" data-manifesto aria-label="Manifesto">
+  <div class="pin">
+    <div class="beat beat-1" data-beat="0">
+      <p class="line line-tl">every fitness app counts your workouts.<br />none of them make you show up.</p>
+      <div class="card week-card" aria-hidden="true">
+        <p class="card-label">This week</p>
+        <p class="card-value">2 <span>of 4</span></p>
+        <div class="card-bars">
+          <span class="done"></span><span class="done"></span><span></span><span></span>
+        </div>
+      </div>
+      <p class="line line-br">it's time to put<br />something on it.</p>
+    </div>
+
+    <div class="beat beat-2" data-beat="1">
+      <p class="line line-tl">with lockd, your training<br />week has stakes.</p>
+      <ul class="pills" aria-label="Some of the sports Lockd counts">
+        {sports.map((s) => <li>{s}</li>)}
+      </ul>
+      <p class="line line-br">any sport. from ${stake.min}.<br />every cent back when you show up.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .manifesto {
+    --ink: #0b0b0b;
+    position: relative;
+    background: var(--on-light);
+    color: var(--ink);
+    height: 260vh; /* scroll distance for the two beats */
+  }
+
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .beat {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: calc(var(--header-h) + 4vh) clamp(1.25rem, 6vw, 7rem) 14vh;
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-move);
+  }
+
+  .beat.on {
+    opacity: 1;
+  }
+
+  .line {
+    position: absolute;
+    max-width: 22ch;
+    font-size: clamp(1.375rem, 1rem + 1.6vw, 2.375rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    transform: translateY(10px);
+    transition: transform var(--duration-max) var(--ease-enter);
+  }
+
+  .beat.on .line {
+    transform: none;
+  }
+
+  .line-tl {
+    top: calc(var(--header-h) + 10vh);
+    left: clamp(1.25rem, 8vw, 9rem);
+  }
+
+  .line-br {
+    bottom: 16vh;
+    right: clamp(1.25rem, 8vw, 9rem);
+    text-align: right;
+  }
+
+  .card {
+    width: min(280px, 70vw);
+    padding: 20px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.25);
+  }
+
+  .card-label {
+    font-size: 0.8125rem;
+    color: rgba(0, 0, 0, 0.5);
+  }
+
+  .card-value {
+    margin-top: 6px;
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+
+  .card-value span {
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.45);
+    letter-spacing: 0;
+  }
+
+  .card-bars {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .card-bars span {
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  .card-bars .done {
+    background: var(--ink);
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 420px;
+    list-style: none;
+    padding: 0;
+  }
+
+  .pills li {
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .pills li:nth-child(4) {
+    background: var(--ink);
+    color: var(--accent);
+    border-color: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .line-tl {
+      top: calc(var(--header-h) + 6vh);
+    }
+
+    .line-br {
+      bottom: 14vh;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .manifesto {
+      height: auto;
+    }
+
+    .pin {
+      position: static;
+      height: auto;
+    }
+
+    .beat {
+      position: relative;
+      min-height: 100vh;
+      opacity: 1;
+      transition: none;
+    }
+
+    .line {
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-manifesto]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root && !reduced) {
+    const beats = [...root.querySelectorAll<HTMLElement>('[data-beat]')];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = root.getBoundingClientRect();
+      const travel = rect.height - window.innerHeight;
+      const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, travel)));
+      const index = Math.min(beats.length - 1, Math.floor(progress * beats.length));
+      beats.forEach((b, i) => b.classList.toggle('on', i === index));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+</script>
