@@ -29,6 +29,17 @@ import Wordmark from './Wordmark.astro';
     pointer-events: auto;
   }
 
+  /* Content scrolling under the header fades out instead of colliding with
+     the logo. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -28px;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(7, 7, 7, 0.92) 0%, rgba(7, 7, 7, 0.6) 55%, transparent 100%);
+    pointer-events: none;
+  }
+
   /* The bare mark in its own colours: the padlock is always lime; the letters
      are white over dark and ink over paper. No chip, no outline. */
   .site-header :global(.logo-mark) {

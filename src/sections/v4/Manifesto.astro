@@ -1,6 +1,6 @@
 ---
 /**
- * Manifesto on warm paper, pinned while it plays (legend.xyz's second scene).
+ * Manifesto on the dark stage, pinned while it plays (legend.xyz's second scene).
  * Two statements sit at opposite corners and darken word by word. In the
  * middle is real product UI, not illustration: the week card from the app
  * fills in day by day; on the answer it turns Cracked and the sports it
@@ -31,7 +31,7 @@ const days = [
 const max = 64;
 ---
 
-<section id="manifesto" class="manifesto" data-manifesto data-tone="light" aria-label="Manifesto">
+<section id="manifesto" class="manifesto" data-manifesto aria-label="Manifesto">
   <div class="stage">
     <p class="chapter ch" data-ch="a" style="--dot: var(--brand-orange)">01 · The problem</p>
     <p class="chapter ch ch-b" data-ch="b" style="--dot: var(--brand-blue)">02 · The answer</p>
@@ -83,8 +83,8 @@ const max = 64;
 <style>
   .manifesto {
     position: relative;
-    background: var(--paper);
-    color: var(--ink);
+    background: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1.4px) 0 0 / 22px 22px, #070707;
+    color: #fff;
   }
 
   .stage {
@@ -103,7 +103,7 @@ const max = 64;
   }
 
   .line :global(.w) {
-    color: rgba(17, 17, 16, 0.14);
+    color: rgba(255, 255, 255, 0.14);
   }
 
   .stage > .chapter {
@@ -176,9 +176,9 @@ const max = 64;
     width: 300px;
     padding: 18px 18px 14px;
     border-radius: 20px;
-    background: #fff;
-    border: 1px solid rgba(17, 17, 16, 0.08);
-    box-shadow: 0 30px 60px -30px rgba(60, 40, 10, 0.35);
+    background: #111;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
     font-size: 0.8125rem;
   }
 
@@ -189,7 +189,7 @@ const max = 64;
   }
 
   .muted {
-    color: rgba(17, 17, 16, 0.5);
+    color: rgba(255, 255, 255, 0.5);
   }
 
   .small {
@@ -197,14 +197,14 @@ const max = 64;
   }
 
   .small b {
-    color: var(--ink);
+    color: #fff;
     font-weight: 600;
   }
 
   .chip {
     padding: 4px 8px;
     border-radius: 999px;
-    background: rgba(17, 17, 16, 0.06);
+    background: rgba(255, 255, 255, 0.08);
     font: 600 0.625rem/1 var(--font-mono);
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -219,7 +219,7 @@ const max = 64;
   }
 
   .amount span {
-    color: rgba(17, 17, 16, 0.3);
+    color: rgba(255, 255, 255, 0.3);
   }
 
   .bars {
@@ -242,17 +242,17 @@ const max = 64;
     width: 100%;
     height: var(--h);
     border-radius: 6px;
-    background: var(--ink);
+    background: var(--accent);
     transform-origin: bottom;
   }
 
   .bar i.rest {
-    background: rgba(17, 17, 16, 0.1);
+    background: rgba(255, 255, 255, 0.1);
   }
 
   .bar span {
     font: 500 0.625rem/1 var(--font-mono);
-    color: rgba(17, 17, 16, 0.4);
+    color: rgba(255, 255, 255, 0.4);
   }
 
   .sports {
@@ -276,15 +276,16 @@ const max = 64;
     width: var(--control-h);
     height: var(--control-h);
     border-radius: 10px;
-    background: #fff;
-    border: 1px solid rgba(17, 17, 16, 0.08);
-    color: var(--ink);
+    background: #111;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
     opacity: 0;
   }
 
   .sports li:nth-child(4) {
-    background: var(--ink);
-    color: var(--accent);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-on);
   }
 
   @media (max-width: 767px) {
@@ -319,7 +320,7 @@ const max = 64;
     }
 
     .line :global(.w) {
-      color: var(--ink);
+      color: #fff;
     }
 
     .stage > .chapter {
@@ -358,7 +359,7 @@ const max = 64;
     const [a1, a2, b1, b2] = ['a1', 'a2', 'b1', 'b2'].map((k) => words(q(`[data-line="${k}"]`)));
     const bars = root.querySelectorAll('.bar i:not(.rest)');
     const count = q('[data-count]');
-    const ink = '#111110';
+    const ink = '#ffffff';
 
     gsap.set([b1, b2].flat(), { opacity: 0 });
     gsap.set(bars, { scaleY: 0 });
