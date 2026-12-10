@@ -76,7 +76,7 @@ const sports = ['Run', 'Ride', 'Swim', 'Gym', 'HIIT', 'Yoga', 'Football', 'Baske
       <div class="col left" data-rules>
         {
           features.map((f, i) => (
-            <div class="slot" data-left={i}>
+            <div class="slot" data-left={i} style={`--i:${i}`}>
               <p class="label">Feature {num(i)}</p>
               <h2 class="title">{f.title.split('\n').map((l, j) => (j ? [<br />, l] : l))}</h2>
             </div>
@@ -124,7 +124,7 @@ const sports = ['Run', 'Ride', 'Swim', 'Gym', 'HIIT', 'Yoga', 'Football', 'Baske
       <div class="col right" data-rules>
         {
           features.map((f, i) => (
-            <div class="slot" data-right={i}>
+            <div class="slot" data-right={i} style={`--i:${i}`}>
               <p class="note">{f.note}</p>
               <div class="visual" aria-hidden="true">
                 {f.visual === 'sports' && (
@@ -541,20 +541,56 @@ const sports = ['Run', 'Ride', 'Swim', 'Gym', 'HIIT', 'Yoga', 'Football', 'Baske
     background: #fff;
   }
 
-  /* Narrow screens and reduced motion: one feature after another, then the outcome. */
+  /* Narrow screens and reduced motion: the phone, then each feature as a
+     title-note-visual group (the two columns interleave via `order`), then
+     the outcome over its photograph. */
   @media (max-width: 1023px), (prefers-reduced-motion: reduce) {
     .stage {
       height: auto;
-      padding: 6rem 1.25rem 4rem;
+      display: flex;
+      flex-direction: column;
+      padding: 6rem var(--edge) 4rem;
     }
 
     .grid {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .left,
+    .right {
+      display: contents;
     }
 
     .mid {
       order: -1;
+      margin-bottom: 3rem;
+    }
+
+    .mid :global(.phone) {
+      --w: min(260px, 70vw) !important;
+    }
+
+    .left .slot {
+      order: calc(var(--i) * 2);
+      margin-bottom: 0.75rem !important;
+    }
+
+    .right .slot {
+      order: calc(var(--i) * 2 + 1);
+      margin-bottom: 3.5rem !important;
+    }
+
+    .photo {
+      order: 10;
+    }
+
+    .outcome {
+      order: 11;
+    }
+
+    .outcome-note {
+      order: 12;
     }
 
     .rule,
@@ -592,14 +628,15 @@ const sports = ['Run', 'Ride', 'Swim', 'Gym', 'HIIT', 'Yoga', 'Football', 'Baske
 
     .photo {
       z-index: 0;
-      height: 50vh;
-      margin: 3rem -1.25rem 0;
+      height: 46vh;
+      margin: 1rem calc(var(--edge) * -1) 0;
     }
 
     .outcome {
       display: grid;
-      margin-top: -40vh;
+      margin-top: -1.2em;
       padding: 0;
+      font-size: var(--t-title);
     }
 
     .outcome span {

@@ -104,7 +104,12 @@ import { stake } from '../../data/site';
 
   @media (max-width: 767px) {
     .copy {
-      right: 1.25rem;
+      right: var(--edge);
+    }
+
+    /* The section nav owns the bottom of a phone screen. */
+    .foot {
+      display: none;
     }
 
     .film video {
