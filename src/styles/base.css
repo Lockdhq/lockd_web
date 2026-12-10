@@ -497,7 +497,7 @@ h4 {
   }
 }
 
-/* Chapter label: number, a brand-colour dot, the name. Mono, tiny, quiet. */
+/* Chapter label: number and name. Mono, tiny, quiet. */
 .chapter {
   display: inline-flex;
   align-items: center;
@@ -509,13 +509,6 @@ h4 {
   opacity: 0.55;
 }
 
-.chapter::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--dot, var(--accent));
-}
 
 .t-title {
   font-size: var(--t-title);
