@@ -1,0 +1,352 @@
+---
+/**
+ * Manifesto on warm paper, pinned while it plays (legend.xyz's second scene).
+ * Two statements sit at opposite corners and darken word by word. In the
+ * middle is real product UI, not illustration: the week card from the app
+ * fills in day by day; then it gives way to the trackers that verify it.
+ */
+import { Image } from 'astro:assets';
+import { providers } from '../../data/providers';
+
+const days = [
+  { d: 'M', min: 42 },
+  { d: 'T', min: 0 },
+  { d: 'W', min: 55 },
+  { d: 'T', min: 0 },
+  { d: 'F', min: 38 },
+  { d: 'S', min: 64 },
+  { d: 'S', min: 0 },
+];
+const max = 64;
+---
+
+<section id="manifesto" class="manifesto" data-manifesto data-tone="light" aria-label="Manifesto">
+  <div class="stage">
+    <p class="chapter ch" data-ch="a" style="--dot: var(--brand-orange)">01 · The problem</p>
+    <p class="chapter ch ch-b" data-ch="b" style="--dot: var(--brand-blue)">02 · The answer</p>
+    <p class="line a1" data-line="a1">Every fitness app counts your workouts.</p>
+    <p class="line a2" data-line="a2">None of them make you show up.</p>
+    <p class="line b1" data-line="b1">With Lockd, your week has something on it.</p>
+    <p class="line b2" data-line="b2">Any sport. Every cent back when you do.</p>
+
+    <div class="center">
+      <article class="card" data-card aria-label="Example week: four of four sessions, ten dollars coming back">
+        <header class="card-head">
+          <span class="muted">This week</span>
+          <span class="chip" data-status>On pace</span>
+        </header>
+        <p class="amount">$10<span>.00</span></p>
+        <p class="muted small"><b data-count>0</b> of 4 sessions · comes back Sunday</p>
+        <div class="bars">
+          {
+            days.map((x) => (
+              <div class="bar">
+                <i style={`--h:${x.min ? Math.max(14, (x.min / max) * 100) : 4}%`} class:list={{ rest: !x.min }} />
+                <span>{x.d}</span>
+              </div>
+            ))
+          }
+        </div>
+      </article>
+
+      <ul class="trackers" data-trackers aria-label="Verified by">
+        {
+          providers.map((p) => (
+            <li>
+              {p.icon.kind === 'image' ? (
+                <Image src={p.icon.src} alt="" width={64} height={64} />
+              ) : (
+                <svg viewBox={p.icon.viewBox} aria-hidden="true">
+                  <path d={p.icon.path} fill="#fff" />
+                </svg>
+              )}
+              <span>{p.name}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .manifesto {
+    position: relative;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .stage {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .line {
+    position: absolute;
+    max-width: 17ch;
+    font-size: var(--t-statement);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+
+  .line :global(.w) {
+    color: rgba(17, 17, 16, 0.14);
+  }
+
+  .stage > .chapter {
+    position: absolute;
+    top: calc(var(--header-h) + 4vh);
+    left: var(--edge);
+  }
+
+  .ch-b {
+    opacity: 0;
+  }
+
+  .a1,
+  .b1 {
+    top: calc(var(--header-h) + 4vh + 40px);
+    left: var(--edge);
+  }
+
+  .a2,
+  .b2 {
+    bottom: 13vh;
+    right: var(--edge);
+    text-align: right;
+  }
+
+  .center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+  }
+
+  .center > * {
+    grid-area: 1 / 1;
+  }
+
+  .card {
+    width: 300px;
+    padding: 18px 18px 14px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid rgba(17, 17, 16, 0.08);
+    box-shadow: 0 30px 60px -30px rgba(60, 40, 10, 0.35);
+    font-size: 0.8125rem;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .muted {
+    color: rgba(17, 17, 16, 0.5);
+  }
+
+  .small {
+    font-size: 0.75rem;
+  }
+
+  .small b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .chip {
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(17, 17, 16, 0.06);
+    font: 600 0.625rem/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .amount {
+    margin-top: 10px;
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .amount span {
+    color: rgba(17, 17, 16, 0.3);
+  }
+
+  .bars {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    height: 110px;
+    margin-top: 16px;
+  }
+
+  .bar {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    justify-items: center;
+    gap: 6px;
+  }
+
+  .bar i {
+    align-self: end;
+    width: 100%;
+    height: var(--h);
+    border-radius: 6px;
+    background: var(--ink);
+    transform-origin: bottom;
+  }
+
+  .bar i.rest {
+    background: rgba(17, 17, 16, 0.1);
+  }
+
+  .bar span {
+    font: 500 0.625rem/1 var(--font-mono);
+    color: rgba(17, 17, 16, 0.4);
+  }
+
+  .trackers {
+    display: flex;
+    gap: 10px;
+    padding: 6px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid rgba(17, 17, 16, 0.08);
+    box-shadow: 0 20px 40px -24px rgba(60, 40, 10, 0.35);
+    list-style: none;
+    opacity: 0;
+  }
+
+  .trackers li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--control-h);
+    padding: 0 12px 0 6px;
+    border-radius: 10px;
+    background: rgba(17, 17, 16, 0.04);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .trackers :global(img),
+  .trackers svg {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+
+  .trackers svg {
+    padding: 6px;
+    background: #fc4c02;
+  }
+
+  @media (max-width: 767px) {
+    .line {
+      max-width: 88vw;
+    }
+
+    .a2,
+    .b2 {
+      bottom: 8vh;
+    }
+
+    .trackers {
+      flex-direction: column;
+      border-radius: 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage {
+      height: auto;
+      display: grid;
+      gap: 2rem;
+      padding: 7rem 1.5rem;
+    }
+
+    .line,
+    .center {
+      position: static;
+      translate: none;
+      max-width: 30ch;
+      text-align: left;
+    }
+
+    .line :global(.w) {
+      color: var(--ink);
+    }
+
+    .stage > .chapter {
+      position: static;
+      opacity: 0.55;
+    }
+
+    .center {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .trackers {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, reducedMotion, words } from '../../scripts/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-manifesto]');
+  if (root && !reducedMotion) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const [a1, a2, b1, b2] = ['a1', 'a2', 'b1', 'b2'].map((k) => words(q(`[data-line="${k}"]`)));
+    const bars = root.querySelectorAll('.bar i:not(.rest)');
+    const count = q('[data-count]');
+    const ink = '#111110';
+
+    gsap.set([b1, b2].flat(), { opacity: 0 });
+    gsap.set(bars, { scaleY: 0 });
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: root, start: 'top top', end: '+=260%', pin: '.stage', scrub: 0.6 },
+    });
+
+    tl.from(q('[data-card]'), { y: 40, opacity: 0, duration: 0.25, ease: 'power2.out' }, 0)
+      .to(a1, { color: ink, stagger: 0.04, duration: 0.25 }, 0)
+      .to(bars, { scaleY: 1, stagger: 0.12, duration: 0.2, ease: 'power2.out' }, 0.15)
+      .to(
+        { n: 0 },
+        {
+          n: 4,
+          duration: 0.6,
+          onUpdate() {
+            count.textContent = String(Math.round(this.targets()[0].n));
+          },
+        },
+        0.15,
+      )
+      .to(a2, { color: ink, stagger: 0.04, duration: 0.25 }, 0.45)
+      // Second beat: the statements swap and the card gives way to the trackers.
+      .to([a1, a2].flat(), { opacity: 0, duration: 0.15 }, 1.0)
+      .to(q('[data-card]'), { opacity: 0, scale: 0.92, filter: 'blur(8px)', duration: 0.2 }, 1.0)
+      .to(q('[data-ch="a"]'), { opacity: 0, duration: 0.1 }, 1.0)
+      .to(q('[data-ch="b"]'), { opacity: 0.55, duration: 0.1 }, 1.12)
+      .set([b1, b2].flat(), { opacity: 1 }, 1.15)
+      .fromTo(q('[data-trackers]'), { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.2 }, 1.15)
+      .to(b1, { color: ink, stagger: 0.04, duration: 0.25 }, 1.15)
+      .to(b2, { color: ink, stagger: 0.04, duration: 0.25 }, 1.45)
+      .to({}, { duration: 0.3 });
+  }
+</script>

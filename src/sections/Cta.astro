@@ -16,11 +16,11 @@ const mailto = `mailto:${site.contactEmail}?subject=${encodeURIComponent('Waitli
 ---
 
 <section id="waitlist" class="section cta">
-  <div class="container">
+  <div class="wrap">
     <div class="cta-card" data-reveal>
-      <p class="eyebrow">First Locks</p>
-      <h2 class="t-display cta-title">lock it in</h2>
-      <p class="t-subhead cta-sub">
+      <p class="chapter" style="--dot: var(--accent)">07 · Start</p>
+      <h2 class="t-title cta-title">Lock in your first week.</h2>
+      <p class="cta-sub">
         Lockd is still being built. Leave your email and we'll tell you the day you can set
         your first Lock — nothing before that.
       </p>
@@ -42,13 +42,13 @@ const mailto = `mailto:${site.contactEmail}?subject=${encodeURIComponent('Waitli
                 placeholder="you@example.com"
                 aria-describedby="waitlist-privacy"
               />
-              <button type="submit" class="btn btn-accent btn-lg">Join the waitlist</button>
+              <button type="submit" class="slim slim-accent">Join the waitlist</button>
             </div>
             <p class="cta-status t-caption" role="status" aria-live="polite" data-waitlist-status />
           </form>
         ) : (
           <p class="cta-form">
-            <a class="btn btn-accent btn-lg" href={mailto}>
+            <a class="slim slim-accent" href={mailto}>
               Email us to join the waitlist
             </a>
           </p>
@@ -130,31 +130,34 @@ const mailto = `mailto:${site.contactEmail}?subject=${encodeURIComponent('Waitli
   }
 
   .cta-sub {
-    margin: var(--space-5) auto 0;
+    margin: 20px auto 0;
     max-width: 46ch;
+    font-size: var(--t-body);
+    line-height: 1.6;
     color: var(--text-muted);
   }
 
   .cta-form {
-    margin: var(--space-7) auto 0;
-    max-width: 30rem;
+    margin: 28px auto 0;
+    max-width: 26rem;
   }
 
   .cta-field {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: 8px;
   }
 
   .cta-field input {
     width: 100%;
-    padding: 15px 18px;
+    height: var(--control-h);
+    padding: 0 14px;
     font: inherit;
-    font-size: 1rem;
+    font-size: var(--t-body);
     color: var(--text);
     background: var(--control);
     border: 1px solid var(--border-strong);
-    border-radius: var(--radius-input);
+    border-radius: 10px;
     transition: border-color var(--duration-fast) var(--ease-move);
   }
 

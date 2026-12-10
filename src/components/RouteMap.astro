@@ -1,0 +1,162 @@
+---
+/**
+ * A friend's run drawn the way the app draws it: a dark city map (streets of
+ * a few widths on a slightly skewed grid, one diagonal avenue, a park and a
+ * river) with a GPS track that follows the streets, turns real corners and
+ * carries the small wobble every recorded track has. Built at build time, so
+ * it ships as a few hundred bytes of SVG and looks the same every load.
+ */
+const W = 320;
+const H = 200;
+
+// Streets on a grid, deliberately unevenly spaced like a real neighbourhood.
+const xs = [16, 47, 81, 118, 152, 188, 226, 262, 298];
+const ys = [20, 48, 79, 110, 139, 172];
+const majorX = 118;
+const majorY = 110;
+const park = { x: 152, y: 48, w: 74, h: 62 };
+
+// The run: out along the main road, a lap of the park, home the back way.
+const turns: [number, number][] = [
+  [81, 172],
+  [81, 139],
+  [118, 139],
+  [118, 48],
+  [152, 48],
+  [226, 48],
+  [226, 110],
+  [188, 110],
+  [188, 139],
+  [262, 139],
+  [262, 172],
+];
+
+// Deterministic wobble so the track reads as GPS, not as a ruler.
+let seed = 7;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647 - 0.5;
+};
+const pts: [number, number][] = [];
+for (let i = 0; i < turns.length - 1; i++) {
+  const [x1, y1] = turns[i];
+  const [x2, y2] = turns[i + 1];
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const steps = Math.max(2, Math.round(len / 5));
+  for (let s = 0; s < steps; s++) {
+    const t = s / steps;
+    const j = s === 0 ? 0 : 0.8;
+    pts.push([x1 + (x2 - x1) * t + rand() * j, y1 + (y2 - y1) * t + rand() * j]);
+  }
+}
+pts.push(turns[turns.length - 1]);
+const track = 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L');
+
+// A split marker every quarter of the way round.
+const splits = [0.25, 0.5, 0.75].map((f) => pts[Math.round(f * (pts.length - 1))]);
+const [sx, sy] = turns[0];
+const [ex, ey] = turns[turns.length - 1];
+---
+
+<svg class="route-map" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A 5.2 km run drawn on a city map">
+  <defs>
+    <clipPath id="route-clip"><rect width={W} height={H} rx="14" /></clipPath>
+  </defs>
+  <g clip-path="url(#route-clip)">
+    <rect width={W} height={H} fill="#0c0c0c" />
+    <g transform={`rotate(-6 ${W / 2} ${H / 2}) translate(4 4)`}>
+      <path
+        class="river"
+        d="M-20 205 C 60 188, 120 200, 180 186 S 290 160, 360 168"
+        fill="none"
+        stroke="#13202b"
+        stroke-width="16"
+      />
+      <rect class="park" x={park.x + 5} y={park.y + 5} width={park.w - 10} height={park.h - 10} rx="6" />
+      {xs.map((x) => <line x1={x} y1="-30" x2={x} y2={H + 30} class:list={['st', { major: x === majorX }]} />)}
+      {ys.map((y) => <line x1="-30" y1={y} x2={W + 30} y2={y} class:list={['st', { major: y === majorY }]} />)}
+      <line x1="-20" y1="196" x2="340" y2="-6" class="st major" />
+
+      <path d={track} class="glow" />
+      <path d={track} class="track" />
+      {splits.map(([x, y]) => <circle cx={x} cy={y} r="2" class="split" />)}
+      <circle cx={sx} cy={sy} r="4" class="start" />
+      <circle cx={ex} cy={ey} r="4.5" class="finish" />
+    </g>
+  </g>
+  <g class="stats">
+    <rect x="10" y="10" width="118" height="22" rx="7" />
+    <text x="19" y="25">5.2 KM · 5'23" /KM</text>
+  </g>
+</svg>
+
+<style>
+  .route-map {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    outline: 1px solid rgba(255, 255, 255, 0.08);
+    outline-offset: -1px;
+  }
+
+  .st {
+    stroke: #1c1c1c;
+    stroke-width: 3;
+  }
+
+  .st.major {
+    stroke: #262626;
+    stroke-width: 6;
+  }
+
+  .park {
+    fill: #122016;
+  }
+
+  .glow {
+    fill: none;
+    stroke: var(--accent);
+    stroke-opacity: 0.18;
+    stroke-width: 7;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .track {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .split {
+    fill: #0c0c0c;
+    stroke: var(--accent);
+    stroke-width: 1.2;
+  }
+
+  .start {
+    fill: #0c0c0c;
+    stroke: #fff;
+    stroke-width: 2;
+  }
+
+  .finish {
+    fill: var(--accent);
+    stroke: #0c0c0c;
+    stroke-width: 2;
+  }
+
+  .stats rect {
+    fill: rgba(0, 0, 0, 0.7);
+    stroke: rgba(255, 255, 255, 0.1);
+  }
+
+  .stats text {
+    font: 600 8px var(--font-mono);
+    letter-spacing: 0.06em;
+    fill: rgba(255, 255, 255, 0.85);
+  }
+</style>

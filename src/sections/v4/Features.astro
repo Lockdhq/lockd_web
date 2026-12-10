@@ -1,0 +1,692 @@
+---
+/**
+ * Features, built like legend.xyz's: a dark stage ruled into three columns by
+ * hairlines, a dot grid behind the middle one, and one phone that never moves.
+ * Scrolling steps through the features; the phone's screen crossfades while
+ * the mono label, headline, note and data visual change beside it.
+ *
+ * The last step is the outcome ("crack it, get it all back"): the stage fades
+ * to a photograph of a night game, the rules drop away, and the same phone
+ * stays put with the headline split around it. One phone, start to finish.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import PhoneFrame from '../../components/PhoneFrame.astro';
+import RouteMap from '../../components/RouteMap.astro';
+import { providers } from '../../data/providers';
+import { stake } from '../../data/site';
+import stakeStill from '../../assets/app/app-stake.png';
+
+type Feature = {
+  title: string;
+  note: string;
+  visual: 'sports' | 'stake' | 'trackers' | 'route' | 'weeks';
+  video?: string;
+  still?: ImageMetadata;
+};
+
+const features: Feature[] = [
+  {
+    title: 'Any sport.\nYour week.',
+    note: 'Gym, runs, rides, swims, football, tennis, climbing. Pick how many sessions and how long each one has to be.',
+    visual: 'sports',
+    video: 'app-create-lock',
+  },
+  {
+    title: 'Put money\non it.',
+    note: `Lock $${stake.min} to $${stake.max} on the week. You see exactly what happens either way before you confirm.`,
+    visual: 'stake',
+    still: stakeStill,
+  },
+  {
+    title: 'Nothing\nto log.',
+    note: 'Lockd reads the workouts your trackers already record. No timer to start, no photo, no check-in.',
+    visual: 'trackers',
+    video: 'app-today',
+  },
+  {
+    title: 'Friends\non the map.',
+    note: "Your friends' runs and rides, drawn minutes after they finish. Nudge whoever is behind.",
+    visual: 'route',
+    video: 'app-live',
+  },
+  {
+    title: 'Streaks\nyou earned.',
+    note: 'Every kept week adds to your record. Badges mark the streaks that took real work.',
+    visual: 'weeks',
+    video: 'app-badge',
+  },
+];
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const sports = ['Run', 'Ride', 'Swim', 'Gym', 'HIIT', 'Yoga', 'Football', 'Basketball', 'Tennis', 'Padel', 'Climb', 'Row'];
+---
+
+<section id="features" class="features" data-features aria-label="Features">
+  <div class="stage" data-stage>
+    <div class="photo" data-photo aria-hidden="true">
+      <img src="/media/scene-crack.webp" alt="" loading="lazy" decoding="async" />
+    </div>
+
+    <p class="chapter ch-app" data-rules style="--dot: var(--accent)">03 · The app</p>
+    <p class="chapter ch-outcome" data-chapter-outcome style="--dot: var(--brand-mint)">04 · The outcome</p>
+    <div class="rule rule-l" data-rules aria-hidden="true"></div>
+    <div class="rule rule-r" data-rules aria-hidden="true"></div>
+
+    <div class="grid">
+      <div class="col left" data-rules>
+        {
+          features.map((f, i) => (
+            <div class="slot" data-left={i}>
+              <p class="label">Feature {num(i)}</p>
+              <h2 class="title">{f.title.split('\n').map((l, j) => (j ? [<br />, l] : l))}</h2>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="col mid">
+        <div class="dots" data-rules aria-hidden="true"></div>
+        <PhoneFrame width={300} label="Lockd's app, showing each feature in turn.">
+          {
+            features.map((f, i) => (
+              <div class="screen" data-screen={i}>
+                {f.video ? (
+                  <video
+                    src={`/media/${f.video}.mp4`}
+                    poster={`/media/${f.video}.jpg`}
+                    muted
+                    loop
+                    playsinline
+                    disablepictureinpicture
+                    preload={i === 0 ? 'auto' : 'metadata'}
+                    tabindex="-1"
+                  />
+                ) : f.still ? (
+                  <Image src={f.still} alt="" width={600} format="avif" />
+                ) : null}
+              </div>
+            ))
+          }
+          <div class="screen" data-screen={features.length}>
+            <video
+              src="/media/app-week-result.mp4"
+              poster="/media/app-week-result.jpg"
+              muted
+              loop
+              playsinline
+              disablepictureinpicture
+              preload="metadata"
+              tabindex="-1"></video>
+          </div>
+        </PhoneFrame>
+      </div>
+
+      <div class="col right" data-rules>
+        {
+          features.map((f, i) => (
+            <div class="slot" data-right={i}>
+              <p class="note">{f.note}</p>
+              <div class="visual" aria-hidden="true">
+                {f.visual === 'sports' && (
+                  <div class="v-grid">
+                    {sports.map((s) => (
+                      <span class:list={{ on: s === 'Gym' }}>{s}</span>
+                    ))}
+                  </div>
+                )}
+                {f.visual === 'stake' && (
+                  <div class="v-bars">
+                    {[2, 5, 10, 15, 20, 25].map((v) => (
+                      <div class:list={['b', { on: v === stake.default }]} style={`--h:${24 + (v / stake.max) * 76}%`}>
+                        <em>${v}</em>
+                        <span>{v === stake.default ? 'Picked' : ''}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {f.visual === 'trackers' && (
+                  <div class="v-list">
+                    {providers.map((p) => (
+                      <div class="row">
+                        {p.icon.kind === 'image' ? (
+                          <Image src={p.icon.src} alt="" width={48} height={48} />
+                        ) : (
+                          <svg viewBox={p.icon.viewBox}>
+                            <path d={p.icon.path} fill="#fff" />
+                          </svg>
+                        )}
+                        <span>{p.name}</span>
+                        <i>Connected</i>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {f.visual === 'route' && (
+                  <RouteMap />
+                )}
+                {f.visual === 'weeks' && (
+                  <div class="v-weeks">
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((w) => (
+                      <span class:list={{ on: w <= 5, now: w === 5 }}>
+                        <b>W{w}</b>
+                        {w <= 5 ? 'Kept' : '–'}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <h2 class="outcome" data-outcome aria-label="Crack it, get it all back.">
+      <span data-oa>Crack it,</span>
+      <span data-ob>get it all back.</span>
+    </h2>
+    <p class="outcome-note" data-outcome-note>
+      Keep your week and every cent comes back. Miss it and it goes to the charity you picked, never to Lockd.
+    </p>
+
+    <div class="ticks" data-rules aria-hidden="true">
+      {features.map((_, i) => <span data-tick={i} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .features {
+    position: relative;
+    background: #070707;
+  }
+
+  .stage {
+    position: relative;
+    height: 100vh;
+    min-height: 640px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+  }
+
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.85);
+  }
+
+  .photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.6));
+  }
+
+  .grid {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr minmax(380px, 30vw) 1fr;
+  }
+
+  .col {
+    position: relative;
+    display: grid;
+    align-items: center;
+  }
+
+  .left,
+  .right {
+    padding-inline: var(--edge);
+  }
+
+  .mid {
+    place-items: center;
+  }
+
+  /* Hairline column rules and the dot grid, as on legend.xyz. They sit on the
+     stage (not the column) so the outcome can fade them out with the copy. */
+  .rule {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .rule-l {
+    left: calc(50% - max(190px, 15vw));
+  }
+
+  .rule-r {
+    left: calc(50% + max(190px, 15vw));
+  }
+
+  .stage > .chapter {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--header-h) + 4vh);
+    left: var(--edge);
+  }
+
+  .ch-outcome {
+    opacity: 0;
+  }
+
+  .dots {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1.4px) 0 0 / 22px 22px;
+    mask: radial-gradient(70% 60% at 50% 50%, #000 40%, transparent 100%);
+  }
+
+  .mid :global(.phone) {
+    --w: min(300px, 24vw, calc((100vh - 200px) * 0.46)) !important;
+    position: relative;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+  }
+
+  .screen video,
+  .screen :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .slot {
+    grid-area: 1 / 1;
+  }
+
+  .left .slot {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+  }
+
+  .label {
+    flex: none;
+    font: 500 var(--t-label) / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .title {
+    font-size: var(--t-statement);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+
+  .right .slot {
+    display: grid;
+    gap: 28px;
+    align-content: center;
+    max-width: 340px;
+  }
+
+  .note {
+    font-size: var(--t-body);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Data visuals: hairlines and greys; the accent marks only the one live value. */
+  .v-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .v-grid span {
+    padding: 14px 6px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.6);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .v-grid span.on {
+    color: var(--accent);
+  }
+
+  .v-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 160px;
+  }
+
+  .b {
+    position: relative;
+    flex: 1;
+    height: var(--h);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .b em {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    text-align: center;
+    font: 500 0.625rem/1 var(--font-mono);
+    font-style: normal;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .b span {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% 8px;
+    font: 500 0.5625rem/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .b.on {
+    border-color: var(--accent);
+    background: repeating-linear-gradient(135deg, rgba(219, 253, 0, 0.22) 0 4px, transparent 4px 9px);
+  }
+
+  .b.on em {
+    color: var(--accent);
+  }
+
+  .v-list {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .row :global(img),
+  .row svg {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+
+  .row svg {
+    padding: 5px;
+    background: #fc4c02;
+  }
+
+  .row i {
+    font: 500 0.625rem/1 var(--font-mono);
+    font-style: normal;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+
+  .v-weeks {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .v-weeks span {
+    display: grid;
+    gap: 6px;
+    padding: 12px 10px;
+    font: 500 0.625rem/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.3);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .v-weeks b {
+    font: 600 0.875rem/1 var(--font-sans);
+    letter-spacing: 0;
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .v-weeks span.on {
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .v-weeks span.on b {
+    color: #fff;
+  }
+
+  .v-weeks span.now b {
+    color: var(--accent);
+  }
+
+  /* The outcome: headline split either side of the phone over the photograph. */
+  .outcome {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--edge);
+    /* The one size above --t-title on the page: the story's payoff. */
+    font-size: calc(var(--t-title) * 1.4);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .outcome span {
+    max-width: 6ch;
+  }
+
+  .outcome span:last-child {
+    text-align: right;
+  }
+
+  .outcome-note {
+    position: absolute;
+    right: var(--edge);
+    bottom: 80px;
+    max-width: 30ch;
+    text-align: right;
+    font-size: var(--t-body);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.75);
+    opacity: 0;
+  }
+
+  .ticks {
+    position: absolute;
+    left: var(--edge);
+    bottom: 32px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .ticks span {
+    width: 22px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.14);
+    transition: background var(--duration-normal) var(--ease-move);
+  }
+
+  .ticks span.on {
+    background: #fff;
+  }
+
+  /* Narrow screens and reduced motion: one feature after another, then the outcome. */
+  @media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+    .stage {
+      height: auto;
+      padding: 6rem 1.25rem 4rem;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    .mid {
+      order: -1;
+    }
+
+    .rule,
+    .ticks,
+    .ch-outcome {
+      display: none;
+    }
+
+    .stage > .chapter {
+      position: static;
+      display: block;
+      margin-bottom: 2rem;
+    }
+
+    .left,
+    .right {
+      padding: 0;
+    }
+
+    .slot {
+      grid-area: auto;
+      margin-bottom: 2rem;
+    }
+
+    .screen:not(:first-child) {
+      display: none;
+    }
+
+    .photo,
+    .outcome,
+    .outcome-note {
+      position: relative;
+      opacity: 1;
+    }
+
+    .photo {
+      z-index: 0;
+      height: 50vh;
+      margin: 3rem -1.25rem 0;
+    }
+
+    .outcome {
+      display: grid;
+      margin-top: -40vh;
+      padding: 0;
+    }
+
+    .outcome span {
+      max-width: none;
+      text-align: left !important;
+    }
+
+    .outcome-note {
+      right: auto;
+      bottom: auto;
+      margin-top: 1rem;
+      text-align: left;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, reducedMotion, wide, words } from '../../scripts/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-features]');
+  if (root && !reducedMotion && wide()) {
+    const screens = [...root.querySelectorAll<HTMLElement>('[data-screen]')];
+    const lefts = [...root.querySelectorAll<HTMLElement>('[data-left]')];
+    const rights = [...root.querySelectorAll<HTMLElement>('[data-right]')];
+    const ticks = [...root.querySelectorAll<HTMLElement>('[data-tick]')];
+    const n = lefts.length;
+    const steps = n + 1; // the features, then the outcome
+    lefts.forEach((el) => words(el.querySelector('.title')!));
+
+    gsap.set(screens.slice(1), { opacity: 0, filter: 'blur(8px)', scale: 1.03 });
+    gsap.set([...lefts.slice(1), ...rights.slice(1)], { opacity: 0 });
+    ticks[0]?.classList.add('on');
+
+    let active = 0;
+    const playActive = () =>
+      screens.forEach((s, i) => {
+        const v = s.querySelector('video');
+        if (!v) return;
+        if (i === active) v.play().catch(() => {});
+        else v.pause();
+      });
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'power2.inOut' },
+      scrollTrigger: {
+        trigger: root,
+        start: 'top top',
+        end: `+=${steps * 85}%`,
+        pin: '[data-stage]',
+        scrub: 0.5,
+        onUpdate(self) {
+          const next = Math.min(steps - 1, Math.floor(self.progress * steps * 0.999 + 0.08));
+          if (next !== active) {
+            active = next;
+            ticks.forEach((t, i) => t.classList.toggle('on', i <= active));
+            playActive();
+          }
+        },
+        onToggle(self) {
+          if (self.isActive) playActive();
+          else screens.forEach((s) => s.querySelector('video')?.pause());
+        },
+      },
+    });
+
+    for (let i = 1; i < n; i++) {
+      const at = i - 0.15;
+      tl.to(screens[i - 1], { opacity: 0, filter: 'blur(8px)', scale: 0.98, duration: 0.3 }, at)
+        .to(screens[i], { opacity: 1, filter: 'blur(0px)', scale: 1, duration: 0.3 }, at)
+        .to(lefts[i - 1], { opacity: 0, y: -20, duration: 0.25 }, at)
+        .fromTo(lefts[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 }, at + 0.05)
+        .fromTo(lefts[i].querySelectorAll('.w'), { opacity: 0.15 }, { opacity: 1, stagger: 0.03, duration: 0.2 }, at + 0.08)
+        .to(rights[i - 1], { opacity: 0, y: -20, duration: 0.25 }, at)
+        .fromTo(rights[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 }, at + 0.1);
+    }
+
+    // The outcome: the rules and copy leave, the photograph arrives, the phone stays.
+    const at = n - 0.15;
+    tl.to(root.querySelectorAll('[data-rules]'), { opacity: 0, duration: 0.3 }, at)
+      .to(root.querySelector('[data-photo]'), { opacity: 1, duration: 0.4 }, at)
+      .to(screens[n - 1], { opacity: 0, filter: 'blur(8px)', duration: 0.3 }, at)
+      .to(screens[n], { opacity: 1, filter: 'blur(0px)', scale: 1, duration: 0.3 }, at)
+      .set(root.querySelector('[data-outcome]'), { opacity: 1 }, at + 0.1)
+      .fromTo(root.querySelector('[data-oa]'), { xPercent: -30, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.35 }, at + 0.1)
+      .fromTo(root.querySelector('[data-ob]'), { xPercent: 30, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.35 }, at + 0.1)
+      .to(root.querySelector('[data-chapter-outcome]'), { opacity: 0.55, duration: 0.25 }, at + 0.1)
+      .to(root.querySelector('[data-outcome-note]'), { opacity: 1, duration: 0.25 }, at + 0.35)
+      .to({}, { duration: 0.5 });
+  }
+</script>

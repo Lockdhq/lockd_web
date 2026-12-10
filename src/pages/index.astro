@@ -2,27 +2,21 @@
 export const prerender = true;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../sections/v3/Hero.astro';
-import Manifesto from '../sections/v3/Manifesto.astro';
-import Features from '../sections/v3/Features.astro';
-import CrackIt from '../sections/v3/CrackIt.astro';
-import Platform from '../sections/v3/Platform.astro';
-import Fair from '../sections/v3/Fair.astro';
+import Hero from '../sections/v4/Hero.astro';
+import Manifesto from '../sections/v4/Manifesto.astro';
+import Features from '../sections/v4/Features.astro';
+import Money from '../sections/v4/Money.astro';
 import Faq from '../sections/Faq.astro';
-import FooterScene from '../sections/v3/FooterScene.astro';
+import FooterScene from '../sections/v4/FooterScene.astro';
 import PillNav from '../components/PillNav.astro';
-import Cursor from '../components/Cursor.astro';
 ---
 
 <BaseLayout>
   <Hero />
   <Manifesto />
   <Features />
-  <CrackIt />
-  <Platform />
-  <Fair />
+  <Money />
   <Faq />
   <FooterScene />
   <PillNav />
-  <Cursor />
 </BaseLayout>

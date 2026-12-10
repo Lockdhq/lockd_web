@@ -1,34 +1,69 @@
 ---
+/**
+ * Fixed, barless header, as on legend.xyz: the mark top-left and one small
+ * dark pill top-right. Over light sections ([data-tone="light"]) the letters of
+ * the mark turn ink (the padlock stays lime) so it stays legible (the header's own flag is data-over, so it never matches itself); the pill is dark on both.
+ */
 import Wordmark from './Wordmark.astro';
 ---
 
-<header class="site-header">
-  <div class="container header-inner">
-    <Wordmark href="/" />
-
-
-    <a class="btn btn-accent btn-sm header-cta" href="#waitlist">Join the waitlist</a>
-  </div>
+<header class="site-header" data-site-header>
+  <Wordmark href="/" />
+  <a class="slim slim-dark" href="#waitlist">Join the waitlist</a>
 </header>
 
 <style>
   .site-header {
-    position: sticky;
-    top: 0;
+    position: fixed;
+    inset: 0 0 auto;
     z-index: 50;
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .header-inner {
     display: flex;
     align-items: center;
-    gap: var(--space-4);
-    min-height: 60px;
+    justify-content: space-between;
+    height: var(--header-h);
+    padding-inline: var(--edge);
+    pointer-events: none;
   }
 
-  .header-cta {
-    margin-inline-start: auto;
+  .site-header > :global(*) {
+    pointer-events: auto;
   }
+
+  .site-header :global(.logo-mark) {
+    transition: color var(--duration-normal) var(--ease-move);
+  }
+
+  /* Letters go ink over paper; the padlock keeps its own lime everywhere. */
+  .site-header[data-over='light'] :global(.logo-mark) {
+    color: var(--ink);
+  }
+
+  /* Lime alone washes out on paper, so the padlock gets a hairline of ink
+     there; painted under the fill, it keeps the lime the same size. */
+  .site-header[data-over='light'] :global(.logo-mark g path) {
+    stroke: var(--ink);
+    stroke-width: 6;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
 </style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  if (header) {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = 32;
+      const light = [...document.querySelectorAll<HTMLElement>('[data-tone="light"]')].some((s) => {
+        const r = s.getBoundingClientRect();
+        return r.top <= y && r.bottom > y;
+      });
+      header.dataset.over = light ? 'light' : 'dark';
+    };
+    addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>

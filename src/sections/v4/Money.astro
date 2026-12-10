@@ -1,0 +1,250 @@
+---
+/**
+ * How the money works, on paper. An editorial list: the heading holds on the
+ * left while four numbered rows scroll past on the right, each with a small
+ * piece of the real interface (the approval, a counted workout, the Spotter's
+ * clock, the receipt) instead of an illustration.
+ */
+import { stake } from '../../data/site';
+
+const rows = [
+  {
+    title: 'Locked, not spent.',
+    body: 'Your stake is held for the week, not taken. You approve it with Face ID or a fingerprint, and it only moves once the week is decided.',
+    ui: 'approve',
+  },
+  {
+    title: 'Verified by your trackers.',
+    body: 'Strava, Apple Health and Health Connect report the workouts. Only recorded sessions count, so nobody has to take your word for it.',
+    ui: 'counted',
+  },
+  {
+    title: 'A friend settles the rest.',
+    body: "When the data can't decide, your Spotter does. If they never answer within 48 hours, it goes in your favour.",
+    ui: 'spotter',
+  },
+  {
+    title: 'A receipt for every payout.',
+    body: 'Cracked or Locked Out, every payout is recorded, so you can see exactly where your money went. A missed week goes to the charity you picked.',
+    ui: 'receipt',
+  },
+] as const;
+---
+
+<section id="platform" class="money" data-tone="light" aria-labelledby="money-title">
+  <div class="wrap inner">
+    <header class="head">
+      <p class="chapter" style="--dot: var(--brand-blue)">05 · The money</p>
+      <h2 id="money-title" class="title t-title">Your money,<br />handled.</h2>
+      <p class="lede">No wallets to connect and no fine print. Dollars in, dollars back.</p>
+    </header>
+
+    <ol class="rows" role="list">
+      {
+        rows.map((r, i) => (
+          <li class="row" data-row>
+            <p class="n">0{i + 1}</p>
+            <div class="text">
+              <h3>{r.title}</h3>
+              <p>{r.body}</p>
+            </div>
+            <div class="ui" aria-hidden="true">
+              {r.ui === 'approve' && (
+                <div class="pill dark">
+                  <span class="face" />
+                  <span>
+                    Approve <b>${stake.default}.00</b>
+                  </span>
+                </div>
+              )}
+              {r.ui === 'counted' && (
+                <div class="pill">
+                  <span class="dot strava" />
+                  <span>
+                    Run · 5.2 km · <b>Counted</b>
+                  </span>
+                </div>
+              )}
+              {r.ui === 'spotter' && (
+                <div class="pill">
+                  <span class="avatar">S</span>
+                  <span>
+                    @sam_runs · <b>47:12 left</b>
+                  </span>
+                </div>
+              )}
+              {r.ui === 'receipt' && (
+                <div class="pill">
+                  <span class="check">✓</span>
+                  <span>
+                    Paid out · <b>${stake.default}.00</b>
+                  </span>
+                </div>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .money {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.8fr) 1.6fr;
+    gap: clamp(2rem, 6vw, 7rem);
+    padding-block: clamp(5rem, 12vh, 9rem);
+  }
+
+  .head {
+    position: sticky;
+    top: calc(var(--header-h) + 4vh);
+    align-self: start;
+  }
+
+  .title {
+    margin-top: 20px;
+  }
+
+  .lede {
+    margin-top: 20px;
+    max-width: 28ch;
+    font-size: var(--t-body);
+    line-height: 1.6;
+    color: rgba(17, 17, 16, 0.6);
+  }
+
+  .rows {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid rgba(17, 17, 16, 0.12);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 24px;
+    align-items: start;
+    padding: 36px 0;
+    border-bottom: 1px solid rgba(17, 17, 16, 0.12);
+  }
+
+  .n {
+    font: 500 0.6875rem/1.6 var(--font-mono);
+    color: rgba(17, 17, 16, 0.4);
+  }
+
+  .text h3 {
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .text p {
+    margin-top: 10px;
+    max-width: 44ch;
+    font-size: var(--t-body);
+    line-height: 1.6;
+    color: rgba(17, 17, 16, 0.62);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--control-h);
+    padding: 0 14px 0 6px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid rgba(17, 17, 16, 0.08);
+    box-shadow: 0 14px 30px -20px rgba(60, 40, 10, 0.4);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    color: rgba(17, 17, 16, 0.6);
+  }
+
+  .pill b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .pill.dark {
+    background: var(--ink);
+    color: rgba(255, 255, 255, 0.6);
+    border-color: transparent;
+  }
+
+  .pill.dark b {
+    color: #fff;
+  }
+
+  .pill > span:first-child {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .face {
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+  }
+
+  .strava {
+    background: #fc4c02;
+  }
+
+  .avatar {
+    background: #d9d4c7;
+    color: var(--ink);
+  }
+
+  .check {
+    background: var(--ink);
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .inner {
+      grid-template-columns: 1fr;
+    }
+
+    .head {
+      position: static;
+    }
+
+    .row {
+      grid-template-columns: 36px 1fr;
+    }
+
+    .ui {
+      grid-column: 2;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, reducedMotion } from '../../scripts/motion';
+
+  if (!reducedMotion) {
+    document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
+      gsap.from(row.children, {
+        y: 18,
+        opacity: 0,
+        duration: 0.5,
+        ease: 'power2.out',
+        stagger: 0.06,
+        scrollTrigger: { trigger: row, start: 'top 82%' },
+      });
+    });
+  }
+</script>

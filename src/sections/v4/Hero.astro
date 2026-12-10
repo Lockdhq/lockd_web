@@ -1,0 +1,137 @@
+---
+/**
+ * Hero, as legend.xyz opens: a quiet full-bleed film and very little type.
+ * A runner alone on a beach at sunrise (Pexels, free licence), the promise
+ * small in ink at the top left, the trackers as mono labels at the bottom.
+ * Scrolling slowly pushes into the film while the copy lifts away.
+ */
+import { stake } from '../../data/site';
+---
+
+<section class="hero" data-hero data-tone="light" aria-labelledby="hero-title">
+  <div class="film" data-film aria-hidden="true">
+    <video src="/media/scene-hero.mp4" poster="/media/scene-hero.webp" autoplay muted loop playsinline preload="auto"
+    ></video>
+  </div>
+
+  <div class="copy" data-copy>
+    <h1 id="hero-title" class="title">own your week.</h1>
+    <p class="sub">
+      Put money on your training week. Show up and every cent comes back. Miss it and it goes to a charity you pick.
+    </p>
+    <a class="go slim slim-dark" href="#waitlist">Stake from ${stake.min} <span aria-hidden="true">→</span></a>
+  </div>
+
+  <p class="foot" data-copy>
+    <span>Reads workouts from</span>
+    <span>Strava</span><span>Apple Health</span><span>Health Connect</span>
+  </p>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 620px;
+    overflow: hidden;
+    background: #e9d3a6;
+    color: var(--ink);
+  }
+
+  .film {
+    position: absolute;
+    inset: 0;
+  }
+
+  .film video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* A soft wash under the copy so ink stays legible over the bright sky. */
+  .film::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, rgba(246, 230, 196, 0.55) 0%, transparent 42%);
+  }
+
+  .copy {
+    position: absolute;
+    top: calc(var(--header-h) + clamp(1.5rem, 6vh, 4rem));
+    left: var(--edge);
+    max-width: 380px;
+    display: grid;
+    gap: 14px;
+  }
+
+  .title {
+    font-size: var(--t-title);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .sub {
+    font-size: var(--t-body);
+    line-height: 1.6;
+    color: rgba(17, 17, 16, 0.72);
+    max-width: 34ch;
+  }
+
+  .go {
+    justify-self: start;
+    margin-top: 8px;
+  }
+
+  .foot {
+    position: absolute;
+    left: var(--edge);
+    bottom: 34px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font: 500 var(--t-label) / 1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .foot span:first-child {
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  @media (max-width: 767px) {
+    .copy {
+      right: 1.25rem;
+    }
+
+    .film video {
+      object-position: 30% 50%;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, reducedMotion } from '../../scripts/motion';
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const video = hero.querySelector('video');
+    if (reducedMotion) video?.pause();
+    else {
+      gsap.from(hero.querySelectorAll('.copy > *, .foot'), {
+        y: 12,
+        opacity: 0,
+        duration: 0.5,
+        ease: 'power2.out',
+        stagger: 0.06,
+      });
+      gsap
+        .timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
+        .to(hero.querySelector('[data-film]'), { scale: 1.12, ease: 'none' }, 0)
+        .to(hero.querySelectorAll('[data-copy]'), { y: -60, opacity: 0, ease: 'none' }, 0);
+    }
+  }
+</script>

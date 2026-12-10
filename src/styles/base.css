@@ -410,3 +410,86 @@ h4 {
   margin-top: var(--space-4);
   max-width: 58ch;
 }
+
+/* ---- v4 system: one slim button, one label, one title ---------------------- */
+
+/* Every button and pill on the page: same height, radius and mono type. */
+.slim {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--control-h);
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font: 600 0.6875rem/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-move),
+    border-color var(--duration-fast) var(--ease-move),
+    color var(--duration-fast) var(--ease-move);
+}
+
+.slim:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.slim-dark {
+  background: #0b0b0b;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.slim-dark:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.slim-accent {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+
+.slim-accent:hover {
+  background: var(--accent-soft);
+}
+
+/* Chapter label: number, a brand-colour dot, the name. Mono, tiny, quiet. */
+.chapter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 var(--t-label) / 1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: currentColor;
+  opacity: 0.55;
+}
+
+.chapter::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot, var(--accent));
+}
+
+.t-title {
+  font-size: var(--t-title);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+/* The one content width. Every boxed section uses it, so all copy shares --edge. */
+.wrap {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
