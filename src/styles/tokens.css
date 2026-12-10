@@ -110,6 +110,8 @@
      Used only as small chapter markers, never as fills, so lime stays the accent. */
   --brand-orange: #ff5a1f;
   --brand-blue: #1e3fff;
+  /* The same blue lifted for marks on black, where #1e3fff all but vanishes. */
+  --brand-blue-on-dark: #6f86ff;
   --brand-mint: #b6f4e2;
 
   /* One scale for the whole page: a gutter, a control height, four type sizes. */
