@@ -590,10 +590,80 @@ const nextBadge = { name: 'Iron', weeks: 8 };
     background: #fff;
   }
 
-  /* Narrow screens and reduced motion: the phone, then each feature as a
-     title-note-visual group (the two columns interleave via `order`), then
-     the outcome over its photograph. */
-  @media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+  /* Reduced motion: the phone, then each feature as a title-note-visual
+     group (the two columns interleave via `order`), then the outcome over its
+     photograph. */
+  /* Phones: the same pinned stage as desktop, stacked. Title on top, the
+     phone in the middle, one line under it; the data visuals sit this out. */
+  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    .stage {
+      height: 100svh;
+      min-height: 560px;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+      padding: calc(var(--header-h) + 40px) var(--edge) 84px;
+    }
+
+    .left,
+    .right {
+      padding: 0;
+    }
+
+    .left .slot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 1.75rem;
+    }
+
+    .mid :global(.phone) {
+      --w: min(230px, 58vw, calc((100svh - 340px) * 0.46)) !important;
+    }
+
+    .right .slot {
+      align-content: start;
+    }
+
+    .visual,
+    .rule,
+    .dots,
+    .ticks {
+      display: none;
+    }
+
+    .stage > .chapter {
+      top: calc(var(--header-h) + 8px);
+    }
+
+    .outcome {
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: calc(var(--header-h) + 36px) var(--edge) 84px;
+      font-size: var(--t-title);
+    }
+
+    .outcome span {
+      max-width: none;
+    }
+
+    .outcome span:last-child {
+      align-self: flex-end;
+    }
+
+    .outcome-note {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
     .stage {
       height: auto;
       display: flex;
@@ -703,10 +773,10 @@ const nextBadge = { name: 'Iron', weeks: 8 };
 </style>
 
 <script>
-  import { gsap, reducedMotion, wide, words } from '../../scripts/motion';
+  import { gsap, reducedMotion, words } from '../../scripts/motion';
 
   const root = document.querySelector<HTMLElement>('[data-features]');
-  if (root && !reducedMotion && wide()) {
+  if (root && !reducedMotion) {
     const screens = [...root.querySelectorAll<HTMLElement>('[data-screen]')];
     const lefts = [...root.querySelectorAll<HTMLElement>('[data-left]')];
     const rights = [...root.querySelectorAll<HTMLElement>('[data-right]')];
