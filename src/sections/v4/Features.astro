@@ -146,9 +146,9 @@ const nextBadge = { name: 'Iron', weeks: 8 };
                 {f.visual === 'sports' && (
                   <div class="v-grid">
                     {sports.map(([label, icon]) => (
-                      <span class:list={{ on: label === 'Gym' }}>
-                        <Icon name={icon} size={22} />
-                        <small>{label}</small>
+                      <span class:list={{ on: label === 'Gym' }} title={label}>
+                        <Icon name={icon} size={24} />
+                        <small class="visually-hidden">{label}</small>
                       </span>
                     ))}
                   </div>
@@ -379,20 +379,12 @@ const nextBadge = { name: 'Iron', weeks: 8 };
 
   .v-grid span {
     display: grid;
-    justify-items: center;
-    gap: 8px;
-    padding: 16px 6px 12px;
+    place-items: center;
+    aspect-ratio: 1.4;
     color: rgba(255, 255, 255, 0.7);
     transition: color var(--duration-fast) var(--ease-move), background var(--duration-fast) var(--ease-move);
     border-right: 1px solid rgba(255, 255, 255, 0.08);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .v-grid small {
-    font: 500 0.5625rem/1 var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.4);
   }
 
   .v-grid span:hover {
@@ -405,9 +397,6 @@ const nextBadge = { name: 'Iron', weeks: 8 };
     background: rgba(219, 253, 0, 0.05);
   }
 
-  .v-grid span.on small {
-    color: var(--accent);
-  }
 
   .v-bars {
     display: flex;
@@ -745,7 +734,7 @@ const nextBadge = { name: 'Iron', weeks: 8 };
         trigger: root,
         start: 'top top',
         end: `+=${steps * 85}%`,
-        pin: '[data-stage]',
+        pin: root.querySelector<HTMLElement>('[data-stage]')!,
         scrub: 0.5,
         onUpdate(self) {
           const next = Math.min(steps - 1, Math.floor(self.progress * steps * 0.999 + 0.08));

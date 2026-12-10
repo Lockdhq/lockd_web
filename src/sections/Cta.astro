@@ -42,7 +42,7 @@ const mailto = `mailto:${site.contactEmail}?subject=${encodeURIComponent('Waitli
                 placeholder="you@example.com"
                 aria-describedby="waitlist-privacy"
               />
-              <button type="submit" class="slim slim-accent"><span class="roll">Join the waitlist</span></button>
+              <button type="submit" class="slim slim-accent"><svg class="lk" viewBox="0 0 12 13" aria-hidden="true"><path class="sh" d="M3.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2" /><rect x="1.5" y="6" width="9" height="6.5" rx="1.8" /></svg><span data-label>Join the waitlist</span></button>
             </div>
             <p class="cta-status t-caption" role="status" aria-live="polite" data-waitlist-status />
           </form>
@@ -72,12 +72,11 @@ const mailto = `mailto:${site.contactEmail}?subject=${encodeURIComponent('Waitli
     event.preventDefault();
 
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const label = button?.querySelector<HTMLElement>('[data-label]');
     // While the request runs, the button itself says "Sending…" and is disabled.
-    const idleLabel = button?.textContent ?? '';
-    if (button) {
-      button.disabled = true;
-      button.textContent = 'Sending…';
-    }
+    const idleLabel = label?.textContent ?? '';
+    if (button) button.disabled = true;
+    if (label) label.textContent = 'Sending…';
     if (status) {
       status.textContent = '';
       delete status.dataset.state;
@@ -104,10 +103,8 @@ const mailto = `mailto:${site.contactEmail}?subject=${encodeURIComponent('Waitli
         status.dataset.state = 'error';
       }
     } finally {
-      if (button) {
-        button.disabled = false;
-        button.textContent = idleLabel;
-      }
+      if (button) button.disabled = false;
+      if (label) label.textContent = idleLabel;
     }
   });
 </script>

@@ -8,6 +8,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Pinned sections add scroll space below themselves, so every trigger has to
+// be measured in page order. Sections register in import order; once
+// everything (fonts, posters) has loaded, re-sort and re-measure.
+addEventListener('load', () => {
+  ScrollTrigger.sort();
+  ScrollTrigger.refresh();
+});
+
 export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const wide = () => window.matchMedia('(min-width: 1024px)').matches;
 export { gsap, ScrollTrigger };

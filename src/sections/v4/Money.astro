@@ -1,402 +1,407 @@
 ---
 /**
- * How the money works, told as one week of $10. A timeline on the dark stage: Monday
- * it's locked, all week your trackers count, a friend settles anything
- * unclear, Sunday it's paid out. A line fills down the timeline as you
- * scroll and each step lights up when reached, with the real piece of
- * interface for that moment beside it.
+ * How it works, told the way the outcome is: one pinned stage, one big
+ * object in the middle, a large headline on the left and one line on the
+ * right. The object is the week ring with your $10 in it. Scrolling walks
+ * the week: Monday it locks, all week the ring fills as workouts count, a
+ * Spotter's 48 hours only if the data is unclear, Sunday it comes back.
  */
 import { stake } from '../../data/site';
 import Icon from '../../components/Icon.astro';
-import { STRAVA_ICON } from '../../brand/providers';
 
-const amount = `$${stake.default}.00`;
+const amount = `$${stake.default}`;
 const steps = [
-  {
-    when: 'Monday',
-    icon: 'SquareLock02Icon',
-    title: 'Locked, not spent.',
-    body: 'Your stake is held for the week, not taken. You approve it with Face ID or a fingerprint, and it only moves once the week is decided.',
-  },
-  {
-    when: 'All week',
-    icon: 'WorkoutRunIcon',
-    title: 'Your trackers count it.',
-    body: 'Strava, Apple Health and Health Connect report the workouts. Only recorded sessions count, so nobody has to take your word for it.',
-  },
+  { when: 'Monday', title: 'Lock it.', note: 'Approve your stake with Face ID. It is held for the week, not spent.' },
+  { when: 'All week', title: 'Train.', note: 'Strava, Apple Health and Health Connect count every session. Nothing to log.' },
   {
     when: 'Only if unclear',
-    icon: 'UserIcon',
-    title: 'A friend settles it.',
-    body: "When the data can't decide, your Spotter does. If they never answer within 48 hours, it goes in your favour.",
+    title: 'A friend decides.',
+    note: "Your Spotter settles what the data can't. No answer in 48 hours and it goes your way.",
   },
-  {
-    when: 'Sunday',
-    icon: 'Wallet01Icon',
-    title: 'Paid out, with a receipt.',
-    body: 'Keep your week and every cent comes back to your Vault. Miss it and it goes to the charity you picked, never to Lockd.',
-  },
+  { when: 'Sunday', title: 'Get it back.', note: 'Every cent back to your Vault. Miss the week and it goes to your charity, never to Lockd.' },
 ];
+const R = 130;
+const C = 2 * Math.PI * R;
 ---
 
-<section id="platform" class="money" data-money aria-labelledby="money-title">
-  <div class="wrap inner">
-    <header class="head">
-      <p class="chapter" style="--dot: var(--brand-blue)">03 · How it works</p>
-      <h2 id="money-title" class="title t-title">One week<br />of your {amount}.</h2>
-      <p class="lede">No wallets to connect and no fine print. Here's where your money is, day by day.</p>
-    </header>
+<section id="platform" class="how" data-how aria-labelledby="how-title">
+  <div class="stage" data-stage>
+    <p class="chapter" style="--dot: var(--brand-blue)">03 · How it works</p>
+    <h2 id="how-title" class="visually-hidden">How a week of {amount} works</h2>
+    <div class="glow" data-glow aria-hidden="true"></div>
 
-    <div class="steps" data-steps>
-      <div class="line" aria-hidden="true"><i data-fill></i></div>
-      <ol role="list">
-        {
-          steps.map((s, i) => (
-            <li class="step" data-step>
-              <span class="node" aria-hidden="true">
-                <Icon name={s.icon} size={18} />
-              </span>
-              <div class="text">
-                <p class="when">{s.when}</p>
-                <h3>{s.title}</h3>
-                <p class="body">{s.body}</p>
-              </div>
-              <div class="ui" aria-hidden="true">
-                {i === 0 && (
-                  <div class="card dark">
-                    <Icon name="FaceIdIcon" size={22} />
-                    <div>
-                      <b>Approve {amount}</b>
-                      <small>4 workouts · 30 min each</small>
-                    </div>
-                  </div>
-                )}
-                {i === 1 && (
-                  <div class="card">
-                    <span class="logo strava">
-                      <svg viewBox={STRAVA_ICON.viewBox}>
-                        <path d={STRAVA_ICON.path} fill="#fff" />
-                      </svg>
-                    </span>
-                    <div>
-                      <b>Morning run · 5.2 km</b>
-                      <small>Strava · 28 min</small>
-                    </div>
-                    <span class="ok">
-                      <Icon name="Tick02Icon" size={14} stroke={2.4} />
-                      Counted
-                    </span>
-                  </div>
-                )}
-                {i === 2 && (
-                  <div class="card">
-                    <span class="logo avatar">S</span>
-                    <div>
-                      <b>@sam_runs is checking</b>
-                      <small>Your Spotter</small>
-                    </div>
-                    <span class="timer">
-                      <Icon name="Clock01Icon" size={14} />
-                      47:12
-                    </span>
-                  </div>
-                )}
-                {i === 3 && (
-                  <div class="card">
-                    <span class="logo paid">
-                      <Icon name="Tick02Icon" size={16} stroke={2.4} />
-                    </span>
-                    <div>
-                      <b>Paid out · {amount}</b>
-                      <small>To your Vault · Sunday</small>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </li>
-          ))
-        }
-      </ol>
+    <div class="left">
+      {
+        steps.map((s, i) => (
+          <div class="slot" data-left={i}>
+            <p class="when">{s.when}</p>
+            <h3 class="title">{s.title}</h3>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="center" aria-hidden="true">
+      <svg class="ring" viewBox="0 0 320 320">
+        <circle cx="160" cy="160" r={R} class="track" />
+        <circle cx="160" cy="160" r={R} class="dash" data-dash />
+        <circle
+          cx="160"
+          cy="160"
+          r={R}
+          class="fill"
+          data-fill
+          stroke-dasharray={C}
+          stroke-dashoffset={C}
+          transform="rotate(-90 160 160)"
+        />
+      </svg>
+
+      <div class="core">
+        <div class="state" data-state="0">
+          <Icon name="SquareLock02Icon" size={22} />
+          <b>{amount}</b>
+          <span>Locked</span>
+        </div>
+        <div class="state" data-state="1">
+          <Icon name="WorkoutRunIcon" size={22} />
+          <b><em data-count>0</em>/4</b>
+          <span>Workouts</span>
+        </div>
+        <div class="state" data-state="2">
+          <span class="avatar">S</span>
+          <b>48h</b>
+          <span>@sam_runs</span>
+        </div>
+        <div class="state lime" data-state="3">
+          <Icon name="Tick02Icon" size={22} stroke={2.2} />
+          <b>+{amount}</b>
+          <span>Back to you</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      {
+        steps.map((s, i) => (
+          <p class="slot note" data-right={i}>
+            {s.note}
+          </p>
+        ))
+      }
+    </div>
+
+    <div class="ticks" aria-hidden="true">
+      {steps.map((_, i) => <span data-tick={i} />)}
     </div>
   </div>
 </section>
 
 <style>
-  .money {
+  .how {
+    position: relative;
     background: #070707;
     color: #fff;
   }
 
-  .inner {
-    display: grid;
-    grid-template-columns: minmax(260px, 0.8fr) 1.6fr;
-    gap: clamp(2rem, 6vw, 7rem);
-    padding-block: clamp(5rem, 12vh, 9rem);
-  }
-
-  .head {
-    position: sticky;
-    top: calc(var(--header-h) + 4vh);
-    align-self: start;
-  }
-
-  .title {
-    margin-top: 20px;
-  }
-
-  .lede {
-    margin-top: 20px;
-    max-width: 30ch;
-    font-size: var(--t-body);
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .steps {
+  .stage {
     position: relative;
-  }
-
-  .steps ol {
-    list-style: none;
-    padding: 0;
-  }
-
-  /* The timeline: a hairline that fills with lime as you scroll. */
-  .line {
-    position: absolute;
-    left: 19px;
-    top: 20px;
-    bottom: 20px;
-    width: 2px;
-    border-radius: 2px;
-    background: rgba(255, 255, 255, 0.1);
+    height: 100vh;
+    min-height: 640px;
+    display: grid;
+    grid-template-columns: 1fr minmax(380px, 30vw) 1fr;
+    align-items: center;
     overflow: hidden;
+    isolation: isolate;
   }
 
-  .line i {
+  .stage > .chapter {
     position: absolute;
-    inset: 0;
-    background: var(--accent);
-    transform-origin: top;
-    transform: scaleY(0);
+    top: calc(var(--header-h) + 4vh);
+    left: var(--edge);
   }
 
-  .step {
-    position: relative;
+  .glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 60vmin;
+    height: 60vmin;
+    translate: -50% -50%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(219, 253, 0, 0.14), transparent 70%);
+    opacity: 0.3;
+  }
+
+  .left,
+  .right {
     display: grid;
-    grid-template-columns: 40px 1fr auto;
-    gap: 24px;
-    align-items: start;
-    padding-bottom: 64px;
+    padding-inline: var(--edge);
   }
 
-  .step:last-child {
-    padding-bottom: 0;
+  .right {
+    padding-left: var(--gutter);
   }
 
-  .node {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: rgba(255, 255, 255, 0.45);
-    transition:
-      background var(--duration-normal) var(--ease-move),
-      color var(--duration-normal) var(--ease-move),
-      border-color var(--duration-normal) var(--ease-move);
-  }
-
-  .step.reached .node {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-on);
+  .slot {
+    grid-area: 1 / 1;
   }
 
   .when {
-    padding-top: 4px;
     font: 500 var(--t-label) / 1 var(--font-mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.45);
   }
 
-  .text h3 {
-    margin-top: 10px;
-    font-size: 1.25rem;
+  .title {
+    margin-top: 16px;
+    font-size: calc(var(--t-title) * 1.25);
     font-weight: 500;
-    letter-spacing: -0.03em;
+    line-height: 1;
+    letter-spacing: -0.045em;
   }
 
-  .body {
-    margin-top: 10px;
-    max-width: 42ch;
+  .note {
+    max-width: 30ch;
     font-size: var(--t-body);
     line-height: 1.6;
-    color: rgba(255, 255, 255, 0.62);
+    color: rgba(255, 255, 255, 0.7);
   }
 
-  /* The interface for each moment: small, real, legible. */
-  .card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 300px;
-    padding: 12px 14px 12px 12px;
-    border-radius: 14px;
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.9);
-    font-size: 0.8125rem;
-    opacity: 0.45;
-    transform: translateY(6px);
-    transition:
-      opacity var(--duration-slow) var(--ease-move),
-      transform var(--duration-slow) var(--ease-move);
-  }
-
-  .step.reached .card {
-    opacity: 1;
-    transform: none;
-  }
-
-  .card > div {
-    display: grid;
-    gap: 3px;
-    flex: 1;
-  }
-
-  .card b {
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .card small {
-    font-size: 0.6875rem;
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  .card.dark {
-    background: #000;
-    border-color: rgba(219, 253, 0, 0.5);
-    color: #fff;
-  }
-
-  .card.dark small {
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  .card.dark > :global(svg) {
-    color: var(--accent);
-  }
-
-  .logo {
-    flex: none;
+  .center {
+    position: relative;
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
   }
 
-  .strava {
-    background: #fc4c02;
+  .ring {
+    width: min(340px, 26vw);
+    height: auto;
+    overflow: visible;
   }
 
-  .strava svg {
-    width: 16px;
-    height: 16px;
+  .ring circle {
+    fill: none;
+    stroke-width: 14;
   }
 
-  .paid {
-    background: var(--accent);
-    color: var(--accent-on);
+  .track {
+    stroke: rgba(255, 255, 255, 0.07);
   }
 
+  .dash {
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 2 !important;
+    stroke-dasharray: 2 10;
+    opacity: 0;
+  }
+
+  .fill {
+    stroke: var(--accent);
+    stroke-linecap: round;
+  }
+
+  .core {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .state {
+    grid-area: 1 / 1;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    opacity: 0;
+  }
+
+  .state :global(svg),
   .avatar {
-    background: #2a2a2a;
-    font-weight: 700;
+    color: rgba(255, 255, 255, 0.7);
   }
 
-  .ok,
-  .timer {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font: 600 var(--t-label) / 1 var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .ok {
-    color: #5be37d;
-  }
-
-  .timer {
-    color: rgba(255, 255, 255, 0.6);
+  .state b {
+    font-size: clamp(2.5rem, 1.5rem + 2.6vw, 4rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.05em;
     font-variant-numeric: tabular-nums;
   }
 
-  @media (max-width: 900px) {
-    .inner {
-      grid-template-columns: 1fr;
-    }
-
-    .head {
-      position: static;
-    }
-
-    .step {
-      grid-template-columns: 40px 1fr;
-      gap: 16px;
-    }
-
-    .ui {
-      grid-column: 2;
-    }
-
-    .card {
-      width: auto;
-    }
+  .state em {
+    font-style: normal;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .line i {
-      transform: none;
+  .state > span:last-child {
+    font: 500 var(--t-label) / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .state.lime b,
+  .state.lime :global(svg) {
+    color: var(--accent);
+  }
+
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: #2a2a2a;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .ticks {
+    position: absolute;
+    left: var(--edge);
+    bottom: 32px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .ticks span {
+    width: 22px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.14);
+    transition: background var(--duration-normal) var(--ease-move);
+  }
+
+  .ticks span.on {
+    background: #fff;
+  }
+
+  /* Phones and reduced motion: the four steps in order, the ring shown full. */
+  @media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+    .stage {
+      height: auto;
+      grid-template-columns: 1fr;
+      padding: 7rem 0 4rem;
+      gap: 2rem;
     }
 
-    .card {
+    .stage > .chapter {
+      position: static;
+      padding-inline: var(--edge);
+    }
+
+    .center {
+      order: -1;
+      margin-top: 1rem;
+    }
+
+    .ring {
+      width: 240px;
+    }
+
+    .fill {
+      stroke-dashoffset: 0;
+    }
+
+    .state[data-state='3'] {
       opacity: 1;
-      transform: none;
+    }
+
+    .left,
+    .right {
+      display: block;
+    }
+
+    .left .slot {
+      margin-bottom: 1.5rem;
+    }
+
+    .right {
+      padding-inline: var(--edge);
+    }
+
+    .right .slot {
+      margin-bottom: 0.75rem;
+    }
+
+    .ticks,
+    .glow {
+      display: none;
     }
   }
 </style>
 
 <script>
-  import { gsap, reducedMotion, ScrollTrigger } from '../../scripts/motion';
+  import { gsap, reducedMotion, wide } from '../../scripts/motion';
 
-  const root = document.querySelector<HTMLElement>('[data-money]');
-  if (root) {
-    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
-    if (reducedMotion) steps.forEach((s) => s.classList.add('reached'));
-    else {
-      gsap.to(root.querySelector('[data-fill]'), {
-        scaleY: 1,
+  const root = document.querySelector<HTMLElement>('[data-how]');
+  if (root && !reducedMotion && wide()) {
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const qa = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const lefts = qa('[data-left]');
+    const rights = qa('[data-right]');
+    const states = qa('[data-state]');
+    const ticks = qa('[data-tick]');
+    const fill = q('[data-fill]');
+    const count = q('[data-count]');
+    const n = lefts.length;
+
+    gsap.set([...lefts.slice(1), ...rights.slice(1)], { opacity: 0 });
+    gsap.set(states[0], { opacity: 1 });
+    ticks[0]?.classList.add('on');
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'power2.inOut' },
+      scrollTrigger: {
+        trigger: root,
+        start: 'top top',
+        end: `+=${n * 80}%`,
+        pin: q('[data-stage]'),
+        scrub: 0.5,
+        onUpdate(self) {
+          const active = Math.min(n - 1, Math.floor(self.progress * n * 0.999 + 0.1));
+          ticks.forEach((t, i) => t.classList.toggle('on', i <= active));
+        },
+      },
+    });
+
+    const swap = (i: number, at: number) =>
+      tl
+        .to(lefts[i - 1], { opacity: 0, y: -24, duration: 0.25 }, at)
+        .fromTo(lefts[i], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 }, at + 0.05)
+        .to(rights[i - 1], { opacity: 0, y: -16, duration: 0.25 }, at)
+        .fromTo(rights[i], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3 }, at + 0.1)
+        .to(states[i - 1], { opacity: 0, scale: 0.9, duration: 0.2 }, at)
+        .fromTo(states[i], { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 0.3 }, at + 0.1);
+
+    // Monday: the ring is empty and the money sits locked in the middle.
+    // All week: the ring fills as the four workouts count.
+    swap(1, 0.85);
+    tl.to(fill, { strokeDashoffset: 0, duration: 0.6, ease: 'none' }, 1.0).to(
+      { n: 0 },
+      {
+        n: 4,
+        duration: 0.6,
         ease: 'none',
-        scrollTrigger: { trigger: root.querySelector('[data-steps]'), start: 'top 60%', end: 'bottom 60%', scrub: 0.4 },
-      });
-      steps.forEach((step) =>
-        ScrollTrigger.create({
-          trigger: step,
-          start: 'top 62%',
-          onEnter: () => step.classList.add('reached'),
-          onLeaveBack: () => step.classList.remove('reached'),
-        }),
-      );
-    }
+        onUpdate() {
+          count.textContent = String(Math.round(this.targets()[0].n));
+        },
+      },
+      1.0,
+    );
+    // Only if unclear: the ring dims and a dashed 48-hour clock turns over it.
+    swap(2, 1.85);
+    tl.to(fill, { opacity: 0.15, duration: 0.3 }, 1.9).to(
+      q('[data-dash]'),
+      { opacity: 1, rotate: 90, transformOrigin: '50% 50%', duration: 0.6, ease: 'none' },
+      1.9,
+    );
+    // Sunday: the full lime ring and the money back.
+    swap(3, 2.85);
+    tl.to(q('[data-dash]'), { opacity: 0, duration: 0.2 }, 2.85)
+      .to(fill, { opacity: 1, duration: 0.3 }, 2.9)
+      .to(q('[data-glow]'), { opacity: 1, scale: 1.3, duration: 0.4 }, 2.9)
+      .to({}, { duration: 0.5 });
   }
 </script>
