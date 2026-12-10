@@ -36,6 +36,7 @@ const links = [
   .pill-nav a {
     position: relative;
     isolation: isolate;
+    white-space: nowrap;
     padding: 8px 10px;
     font: 500 0.625rem/1 var(--font-mono);
     letter-spacing: 0.1em;
@@ -65,6 +66,19 @@ const links = [
   .pill-nav a:hover::before {
     opacity: 1;
     scale: 1;
+  }
+
+  /* Small phones: the four labels still fit on one line. */
+  @media (max-width: 420px) {
+    .pill-nav {
+      gap: 0;
+      padding: 0 4px;
+    }
+
+    .pill-nav a {
+      padding: 8px 7px;
+      letter-spacing: 0.04em;
+    }
   }
 
   /* Current section: white with a hairline underline, as on legend.xyz. */
