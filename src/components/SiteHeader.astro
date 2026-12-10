@@ -1,15 +1,15 @@
 ---
 /**
  * Fixed, barless header, as on legend.xyz: the mark top-left and one small
- * dark pill top-right. Over light sections ([data-tone="light"]) the letters of
- * the mark turn ink (the padlock stays lime) so it stays legible (the header's own flag is data-over, so it never matches itself); the pill is dark on both.
+ * dark pill top-right. Over light sections ([data-tone="light"]) the letters
+ * turn ink; the header's own flag is data-over, so it never matches itself.
  */
 import Wordmark from './Wordmark.astro';
 ---
 
 <header class="site-header" data-site-header>
   <Wordmark href="/" />
-  <a class="slim slim-dark" href="#waitlist">Join the waitlist</a>
+  <a class="slim slim-dark" href="#waitlist"><span class="roll">Join the waitlist</span></a>
 </header>
 
 <style>
@@ -29,22 +29,14 @@ import Wordmark from './Wordmark.astro';
     pointer-events: auto;
   }
 
+  /* The bare mark in its own colours: the padlock is always lime; the letters
+     are white over dark and ink over paper. No chip, no outline. */
   .site-header :global(.logo-mark) {
     transition: color var(--duration-normal) var(--ease-move);
   }
 
-  /* Letters go ink over paper; the padlock keeps its own lime everywhere. */
   .site-header[data-over='light'] :global(.logo-mark) {
     color: var(--ink);
-  }
-
-  /* Lime alone washes out on paper, so the padlock gets a hairline of ink
-     there; painted under the fill, it keeps the lime the same size. */
-  .site-header[data-over='light'] :global(.logo-mark g path) {
-    stroke: var(--ink);
-    stroke-width: 6;
-    stroke-linejoin: round;
-    paint-order: stroke;
   }
 
 </style>

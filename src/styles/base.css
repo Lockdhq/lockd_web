@@ -429,10 +429,27 @@ h4 {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  overflow: hidden;
   transition:
     background var(--duration-fast) var(--ease-move),
-    border-color var(--duration-fast) var(--ease-move),
-    color var(--duration-fast) var(--ease-move);
+    border-color var(--duration-fast) var(--ease-move);
+}
+
+/* Hover rolls the label up to a fresh copy of itself (a text-shadow one line
+   down), and nothing else moves: no lift, no glow, no sheen. */
+.slim .roll {
+  display: inline-flex;
+  gap: 8px;
+  text-shadow: 0 var(--control-h) currentColor;
+  transition: transform var(--duration-slow) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.slim:hover .roll {
+  transform: translateY(calc(var(--control-h) * -1));
+}
+
+.slim:active {
+  opacity: 0.85;
 }
 
 .slim:focus-visible {
@@ -447,7 +464,7 @@ h4 {
 }
 
 .slim-dark:hover {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .slim-accent {
@@ -457,6 +474,12 @@ h4 {
 
 .slim-accent:hover {
   background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slim .roll {
+    transition: none;
+  }
 }
 
 /* Chapter label: number, a brand-colour dot, the name. Mono, tiny, quiet. */

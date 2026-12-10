@@ -1,91 +1,123 @@
 ---
 /**
- * How the money works, on paper. An editorial list: the heading holds on the
- * left while four numbered rows scroll past on the right, each with a small
- * piece of the real interface (the approval, a counted workout, the Spotter's
- * clock, the receipt) instead of an illustration.
+ * How the money works, told as one week of $10. A timeline on paper: Monday
+ * it's locked, all week your trackers count, a friend settles anything
+ * unclear, Sunday it's paid out. A line fills down the timeline as you
+ * scroll and each step lights up when reached, with the real piece of
+ * interface for that moment beside it.
  */
 import { stake } from '../../data/site';
+import Icon from '../../components/Icon.astro';
+import { STRAVA_ICON } from '../../brand/providers';
 
-const rows = [
+const amount = `$${stake.default}.00`;
+const steps = [
   {
+    when: 'Monday',
+    icon: 'SquareLock02Icon',
     title: 'Locked, not spent.',
     body: 'Your stake is held for the week, not taken. You approve it with Face ID or a fingerprint, and it only moves once the week is decided.',
-    ui: 'approve',
   },
   {
-    title: 'Verified by your trackers.',
+    when: 'All week',
+    icon: 'WorkoutRunIcon',
+    title: 'Your trackers count it.',
     body: 'Strava, Apple Health and Health Connect report the workouts. Only recorded sessions count, so nobody has to take your word for it.',
-    ui: 'counted',
   },
   {
-    title: 'A friend settles the rest.',
+    when: 'Only if unclear',
+    icon: 'UserIcon',
+    title: 'A friend settles it.',
     body: "When the data can't decide, your Spotter does. If they never answer within 48 hours, it goes in your favour.",
-    ui: 'spotter',
   },
   {
-    title: 'A receipt for every payout.',
-    body: 'Cracked or Locked Out, every payout is recorded, so you can see exactly where your money went. A missed week goes to the charity you picked.',
-    ui: 'receipt',
+    when: 'Sunday',
+    icon: 'Wallet01Icon',
+    title: 'Paid out, with a receipt.',
+    body: 'Keep your week and every cent comes back to your Vault. Miss it and it goes to the charity you picked, never to Lockd.',
   },
-] as const;
+];
 ---
 
-<section id="platform" class="money" data-tone="light" aria-labelledby="money-title">
+<section id="platform" class="money" data-money data-tone="light" aria-labelledby="money-title">
   <div class="wrap inner">
     <header class="head">
       <p class="chapter" style="--dot: var(--brand-blue)">05 · The money</p>
-      <h2 id="money-title" class="title t-title">Your money,<br />handled.</h2>
-      <p class="lede">No wallets to connect and no fine print. Dollars in, dollars back.</p>
+      <h2 id="money-title" class="title t-title">One week<br />of your {amount}.</h2>
+      <p class="lede">No wallets to connect and no fine print. Here's where your money is, day by day.</p>
     </header>
 
-    <ol class="rows" role="list">
-      {
-        rows.map((r, i) => (
-          <li class="row" data-row>
-            <p class="n">0{i + 1}</p>
-            <div class="text">
-              <h3>{r.title}</h3>
-              <p>{r.body}</p>
-            </div>
-            <div class="ui" aria-hidden="true">
-              {r.ui === 'approve' && (
-                <div class="pill dark">
-                  <span class="face" />
-                  <span>
-                    Approve <b>${stake.default}.00</b>
-                  </span>
-                </div>
-              )}
-              {r.ui === 'counted' && (
-                <div class="pill">
-                  <span class="dot strava" />
-                  <span>
-                    Run · 5.2 km · <b>Counted</b>
-                  </span>
-                </div>
-              )}
-              {r.ui === 'spotter' && (
-                <div class="pill">
-                  <span class="avatar">S</span>
-                  <span>
-                    @sam_runs · <b>47:12 left</b>
-                  </span>
-                </div>
-              )}
-              {r.ui === 'receipt' && (
-                <div class="pill">
-                  <span class="check">✓</span>
-                  <span>
-                    Paid out · <b>${stake.default}.00</b>
-                  </span>
-                </div>
-              )}
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="steps" data-steps>
+      <div class="line" aria-hidden="true"><i data-fill></i></div>
+      <ol role="list">
+        {
+          steps.map((s, i) => (
+            <li class="step" data-step>
+              <span class="node" aria-hidden="true">
+                <Icon name={s.icon} size={18} />
+              </span>
+              <div class="text">
+                <p class="when">{s.when}</p>
+                <h3>{s.title}</h3>
+                <p class="body">{s.body}</p>
+              </div>
+              <div class="ui" aria-hidden="true">
+                {i === 0 && (
+                  <div class="card dark">
+                    <Icon name="FaceIdIcon" size={22} />
+                    <div>
+                      <b>Approve {amount}</b>
+                      <small>4 workouts · 30 min each</small>
+                    </div>
+                  </div>
+                )}
+                {i === 1 && (
+                  <div class="card">
+                    <span class="logo strava">
+                      <svg viewBox={STRAVA_ICON.viewBox}>
+                        <path d={STRAVA_ICON.path} fill="#fff" />
+                      </svg>
+                    </span>
+                    <div>
+                      <b>Morning run · 5.2 km</b>
+                      <small>Strava · 28 min</small>
+                    </div>
+                    <span class="ok">
+                      <Icon name="Tick02Icon" size={14} stroke={2.4} />
+                      Counted
+                    </span>
+                  </div>
+                )}
+                {i === 2 && (
+                  <div class="card">
+                    <span class="logo avatar">S</span>
+                    <div>
+                      <b>@sam_runs is checking</b>
+                      <small>Your Spotter</small>
+                    </div>
+                    <span class="timer">
+                      <Icon name="Clock01Icon" size={14} />
+                      47:12
+                    </span>
+                  </div>
+                )}
+                {i === 3 && (
+                  <div class="card">
+                    <span class="logo paid">
+                      <Icon name="Tick02Icon" size={16} stroke={2.4} />
+                    </span>
+                    <div>
+                      <b>Paid out · {amount}</b>
+                      <small>To your Vault · Sunday</small>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </div>
 </section>
 
@@ -114,103 +146,198 @@ const rows = [
 
   .lede {
     margin-top: 20px;
-    max-width: 28ch;
+    max-width: 30ch;
     font-size: var(--t-body);
     line-height: 1.6;
     color: rgba(17, 17, 16, 0.6);
   }
 
-  .rows {
+  .steps {
+    position: relative;
+  }
+
+  .steps ol {
     list-style: none;
     padding: 0;
-    border-top: 1px solid rgba(17, 17, 16, 0.12);
   }
 
-  .row {
+  /* The timeline: a hairline that fills with ink as you scroll. */
+  .line {
+    position: absolute;
+    left: 19px;
+    top: 20px;
+    bottom: 20px;
+    width: 2px;
+    border-radius: 2px;
+    background: rgba(17, 17, 16, 0.1);
+    overflow: hidden;
+  }
+
+  .line i {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    transform-origin: top;
+    transform: scaleY(0);
+  }
+
+  .step {
+    position: relative;
     display: grid;
-    grid-template-columns: 48px 1fr auto;
+    grid-template-columns: 40px 1fr auto;
     gap: 24px;
     align-items: start;
-    padding: 36px 0;
-    border-bottom: 1px solid rgba(17, 17, 16, 0.12);
+    padding-bottom: 64px;
   }
 
-  .n {
-    font: 500 0.6875rem/1.6 var(--font-mono);
-    color: rgba(17, 17, 16, 0.4);
+  .step:last-child {
+    padding-bottom: 0;
+  }
+
+  .node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid rgba(17, 17, 16, 0.12);
+    color: rgba(17, 17, 16, 0.45);
+    transition:
+      background var(--duration-normal) var(--ease-move),
+      color var(--duration-normal) var(--ease-move),
+      border-color var(--duration-normal) var(--ease-move);
+  }
+
+  .step.reached .node {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--accent);
+  }
+
+  .when {
+    padding-top: 4px;
+    font: 500 var(--t-label) / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(17, 17, 16, 0.45);
   }
 
   .text h3 {
+    margin-top: 10px;
     font-size: 1.25rem;
     font-weight: 500;
     letter-spacing: -0.03em;
   }
 
-  .text p {
+  .body {
     margin-top: 10px;
-    max-width: 44ch;
+    max-width: 42ch;
     font-size: var(--t-body);
     line-height: 1.6;
     color: rgba(17, 17, 16, 0.62);
   }
 
-  .pill {
-    display: inline-flex;
+  /* The interface for each moment: small, real, legible. */
+  .card {
+    display: flex;
     align-items: center;
-    gap: 10px;
-    height: var(--control-h);
-    padding: 0 14px 0 6px;
-    border-radius: 10px;
+    gap: 12px;
+    width: 300px;
+    padding: 12px 14px 12px 12px;
+    border-radius: 14px;
     background: #fff;
     border: 1px solid rgba(17, 17, 16, 0.08);
-    box-shadow: 0 14px 30px -20px rgba(60, 40, 10, 0.4);
+    box-shadow: 0 18px 36px -22px rgba(60, 40, 10, 0.45);
     font-size: 0.8125rem;
-    white-space: nowrap;
-    color: rgba(17, 17, 16, 0.6);
+    opacity: 0.45;
+    transform: translateY(6px);
+    transition:
+      opacity var(--duration-slow) var(--ease-move),
+      transform var(--duration-slow) var(--ease-move);
   }
 
-  .pill b {
-    color: var(--ink);
+  .step.reached .card {
+    opacity: 1;
+    transform: none;
+  }
+
+  .card > div {
+    display: grid;
+    gap: 3px;
+    flex: 1;
+  }
+
+  .card b {
     font-weight: 600;
+    white-space: nowrap;
   }
 
-  .pill.dark {
+  .card small {
+    font-size: 0.6875rem;
+    color: rgba(17, 17, 16, 0.5);
+  }
+
+  .card.dark {
     background: var(--ink);
-    color: rgba(255, 255, 255, 0.6);
-    border-color: transparent;
-  }
-
-  .pill.dark b {
     color: #fff;
   }
 
-  .pill > span:first-child {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    display: grid;
-    place-items: center;
-    flex: none;
-    font-size: 0.75rem;
-    font-weight: 700;
+  .card.dark small {
+    color: rgba(255, 255, 255, 0.5);
   }
 
-  .face {
-    border: 1.5px solid rgba(255, 255, 255, 0.7);
+  .card.dark > :global(svg) {
+    color: var(--accent);
+  }
+
+  .logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
   }
 
   .strava {
     background: #fc4c02;
   }
 
-  .avatar {
-    background: #d9d4c7;
-    color: var(--ink);
+  .strava svg {
+    width: 16px;
+    height: 16px;
   }
 
-  .check {
-    background: var(--ink);
-    color: var(--accent);
+  .paid {
+    background: var(--accent);
+    color: var(--accent-on);
+  }
+
+  .avatar {
+    background: #d9d4c7;
+    font-weight: 700;
+  }
+
+  .ok,
+  .timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font: 600 var(--t-label) / 1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .ok {
+    color: #2f9e44;
+  }
+
+  .timer {
+    color: rgba(17, 17, 16, 0.6);
+    font-variant-numeric: tabular-nums;
   }
 
   @media (max-width: 900px) {
@@ -222,29 +349,53 @@ const rows = [
       position: static;
     }
 
-    .row {
-      grid-template-columns: 36px 1fr;
+    .step {
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
     }
 
     .ui {
       grid-column: 2;
     }
+
+    .card {
+      width: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .line i {
+      transform: none;
+    }
+
+    .card {
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>
 
 <script>
-  import { gsap, reducedMotion } from '../../scripts/motion';
+  import { gsap, reducedMotion, ScrollTrigger } from '../../scripts/motion';
 
-  if (!reducedMotion) {
-    document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
-      gsap.from(row.children, {
-        y: 18,
-        opacity: 0,
-        duration: 0.5,
-        ease: 'power2.out',
-        stagger: 0.06,
-        scrollTrigger: { trigger: row, start: 'top 82%' },
+  const root = document.querySelector<HTMLElement>('[data-money]');
+  if (root) {
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    if (reducedMotion) steps.forEach((s) => s.classList.add('reached'));
+    else {
+      gsap.to(root.querySelector('[data-fill]'), {
+        scaleY: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: root.querySelector('[data-steps]'), start: 'top 60%', end: 'bottom 60%', scrub: 0.4 },
       });
-    });
+      steps.forEach((step) =>
+        ScrollTrigger.create({
+          trigger: step,
+          start: 'top 62%',
+          onEnter: () => step.classList.add('reached'),
+          onLeaveBack: () => step.classList.remove('reached'),
+        }),
+      );
+    }
   }
 </script>

@@ -3,10 +3,21 @@
  * Manifesto on warm paper, pinned while it plays (legend.xyz's second scene).
  * Two statements sit at opposite corners and darken word by word. In the
  * middle is real product UI, not illustration: the week card from the app
- * fills in day by day; then it gives way to the trackers that verify it.
+ * fills in day by day; on the answer it turns Cracked and the sports it
+ * counts line up beneath it.
  */
-import { Image } from 'astro:assets';
-import { providers } from '../../data/providers';
+import Icon from '../../components/Icon.astro';
+
+const sports = [
+  ['Run', 'WorkoutRunIcon'],
+  ['Ride', 'Bicycle01Icon'],
+  ['Swim', 'SwimmingIcon'],
+  ['Gym', 'Dumbbell01Icon'],
+  ['Football', 'FootballIcon'],
+  ['Basketball', 'Basketball01Icon'],
+  ['Tennis', 'TennisRacketIcon'],
+  ['Yoga', 'Yoga01Icon'],
+] as const;
 
 const days = [
   { d: 'M', min: 42 },
@@ -29,14 +40,20 @@ const max = 64;
     <p class="line b1" data-line="b1">With Lockd, your week has something on it.</p>
     <p class="line b2" data-line="b2">Any sport. Every cent back when you do.</p>
 
-    <div class="center">
+    <div class="center" data-center>
       <article class="card" data-card aria-label="Example week: four of four sessions, ten dollars coming back">
         <header class="card-head">
           <span class="muted">This week</span>
-          <span class="chip" data-status>On pace</span>
+          <span class="state">
+            <span class="chip" data-pace>On pace</span>
+            <span class="chip cracked" data-cracked>Cracked</span>
+          </span>
         </header>
         <p class="amount">$10<span>.00</span></p>
-        <p class="muted small"><b data-count>0</b> of 4 sessions · comes back Sunday</p>
+        <p class="muted small sub">
+          <span data-sub-a><b data-count>0</b> of 4 sessions · comes back Sunday</span>
+          <span class="sub-b" data-sub-b><b>4 of 4</b> · $10.00 back to your Vault</span>
+        </p>
         <div class="bars">
           {
             days.map((x) => (
@@ -49,18 +66,12 @@ const max = 64;
         </div>
       </article>
 
-      <ul class="trackers" data-trackers aria-label="Verified by">
+      <ul class="sports" aria-label="Any sport counts">
         {
-          providers.map((p) => (
-            <li>
-              {p.icon.kind === 'image' ? (
-                <Image src={p.icon.src} alt="" width={64} height={64} />
-              ) : (
-                <svg viewBox={p.icon.viewBox} aria-hidden="true">
-                  <path d={p.icon.path} fill="#fff" />
-                </svg>
-              )}
-              <span>{p.name}</span>
+          sports.map(([label, icon]) => (
+            <li data-sport title={label}>
+              <Icon name={icon} size={18} />
+              <span class="visually-hidden">{label}</span>
             </li>
           ))
         }
@@ -121,14 +132,44 @@ const max = 64;
   .center {
     position: absolute;
     left: 50%;
-    top: 50%;
+    top: 54%;
+    width: 300px;
+    height: 400px;
     translate: -50% -50%;
-    display: grid;
-    place-items: center;
   }
 
-  .center > * {
+
+  .card {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  .state {
+    display: grid;
+  }
+
+  .state > * {
     grid-area: 1 / 1;
+    justify-self: end;
+  }
+
+  .cracked {
+    background: var(--accent) !important;
+    color: var(--accent-on);
+    opacity: 0;
+  }
+
+  .sub {
+    display: grid;
+  }
+
+  .sub > * {
+    grid-area: 1 / 1;
+  }
+
+  .sub-b {
+    opacity: 0;
   }
 
   .card {
@@ -214,41 +255,36 @@ const max = 64;
     color: rgba(17, 17, 16, 0.4);
   }
 
-  .trackers {
+  .sports {
+    list-style: none;
+    padding: 0;
+  }
+
+
+  .sports {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
     display: flex;
-    gap: 10px;
-    padding: 6px;
-    border-radius: 14px;
+    gap: 6px;
+  }
+
+  .sports li {
+    display: grid;
+    place-items: center;
+    width: var(--control-h);
+    height: var(--control-h);
+    border-radius: 10px;
     background: #fff;
     border: 1px solid rgba(17, 17, 16, 0.08);
-    box-shadow: 0 20px 40px -24px rgba(60, 40, 10, 0.35);
-    list-style: none;
+    color: var(--ink);
     opacity: 0;
   }
 
-  .trackers li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: var(--control-h);
-    padding: 0 12px 0 6px;
-    border-radius: 10px;
-    background: rgba(17, 17, 16, 0.04);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .trackers :global(img),
-  .trackers svg {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-  }
-
-  .trackers svg {
-    padding: 6px;
-    background: #fc4c02;
+  .sports li:nth-child(4) {
+    background: var(--ink);
+    color: var(--accent);
   }
 
   @media (max-width: 767px) {
@@ -261,9 +297,8 @@ const max = 64;
       bottom: 8vh;
     }
 
-    .trackers {
-      flex-direction: column;
-      border-radius: 20px;
+    .center {
+      scale: 0.9;
     }
   }
 
@@ -293,13 +328,23 @@ const max = 64;
     }
 
     .center {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
+      position: relative;
+      left: auto;
+      top: auto;
+      translate: none;
+      max-width: none;
+      margin-inline: auto;
     }
 
-    .trackers {
+    .sports li,
+    .cracked,
+    .sub-b {
       opacity: 1;
+    }
+
+    [data-pace],
+    [data-sub-a] {
+      opacity: 0;
     }
   }
 </style>
@@ -338,15 +383,23 @@ const max = 64;
         0.15,
       )
       .to(a2, { color: ink, stagger: 0.04, duration: 0.25 }, 0.45)
-      // Second beat: the statements swap and the card gives way to the trackers.
+      // Second beat: the statements swap, the card cracks, the sports line up.
       .to([a1, a2].flat(), { opacity: 0, duration: 0.15 }, 1.0)
-      .to(q('[data-card]'), { opacity: 0, scale: 0.92, filter: 'blur(8px)', duration: 0.2 }, 1.0)
       .to(q('[data-ch="a"]'), { opacity: 0, duration: 0.1 }, 1.0)
       .to(q('[data-ch="b"]'), { opacity: 0.55, duration: 0.1 }, 1.12)
       .set([b1, b2].flat(), { opacity: 1 }, 1.15)
-      .fromTo(q('[data-trackers]'), { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.2 }, 1.15)
+      .to(q('[data-pace]'), { opacity: 0, duration: 0.1 }, 1.1)
+      .fromTo(q('[data-cracked]'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.15, ease: 'back.out(3)' }, 1.15)
+      .to(q('[data-sub-a]'), { opacity: 0, duration: 0.1 }, 1.1)
+      .to(q('[data-sub-b]'), { opacity: 1, duration: 0.15 }, 1.15)
       .to(b1, { color: ink, stagger: 0.04, duration: 0.25 }, 1.15)
-      .to(b2, { color: ink, stagger: 0.04, duration: 0.25 }, 1.45)
+      .fromTo(
+        root.querySelectorAll('[data-sport]'),
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, stagger: 0.04, duration: 0.15, ease: 'power2.out' },
+        1.3,
+      )
+      .to(b2, { color: ink, stagger: 0.04, duration: 0.25 }, 1.5)
       .to({}, { duration: 0.3 });
   }
 </script>
